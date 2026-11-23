@@ -1,0 +1,139 @@
+{
+  "info": {
+    "name": "THLTW_API_Part1",
+    "_postman_id": "c1f7b9e0-1111-2222-3333-444455556666",
+    "description": "Bộ sưu tập API kiểm thử bài thực hành Laravel Phần 1 (THLTW)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET Categories List (Ví dụ mẫu)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/categories",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "categories"]
+        }
+      }
+    },
+    {
+      "name": "2. GET Category Detail - 200 OK (Bài 1)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/categories/phu-kien",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "categories", "phu-kien"]
+        }
+      }
+    },
+    {
+      "name": "3. GET Category Detail - 404 Not Found (Bài 1)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/categories/khong-ton-tai",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "categories", "khong-ton-tai"]
+        }
+      }
+    },
+    {
+      "name": "4. GET Brands List (Bài 2)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/brands",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "brands"]
+        }
+      }
+    },
+    {
+      "name": "5. GET Products Page 1 - 12 items (Bài 3)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/products",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "products"]
+        }
+      }
+    },
+    {
+      "name": "6. GET Products Page 2 (Bài 3)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/products?page=2",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "products"],
+          "query": [{ "key": "page", "value": "2" }]
+        }
+      }
+    },
+    {
+      "name": "7. GET Featured Products",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/products/featured",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "products", "featured"]
+        }
+      }
+    },
+    {
+      "name": "8. GET Product Detail",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/products/iphone-16-pro-max-256gb",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "products", "iphone-16-pro-max-256gb"]
+        }
+      }
+    }
+  ]
+}
