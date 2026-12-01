@@ -5,3 +5,4 @@ workspace:
 localResources:
   collections:
     - ../docs/THLTW_P1_Postman_Collection.json
+    - ../docs/THLTW_P3_Auth_Postman_Collection.json

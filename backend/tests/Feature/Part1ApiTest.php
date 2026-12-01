@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Admin;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class Part1ApiTest extends TestCase
@@ -138,6 +140,11 @@ class Part1ApiTest extends TestCase
     {
         // 401 khi gọi route cần Sanctum token mà không gửi token
         $this->getJson('/api/user')->assertUnauthorized();
+        $this->getJson('/api/admin/categories')->assertUnauthorized();
+
+        // Xác thực bằng Admin token cho các route quản trị
+        $admin = Admin::where('email', 'admin@gmail.com')->firstOrFail();
+        Sanctum::actingAs($admin);
 
         // 422 khi FormRequest từ chối dữ liệu sai
         $this->postJson('/api/admin/categories', ['name' => ''])
