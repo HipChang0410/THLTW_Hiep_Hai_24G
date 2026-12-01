@@ -2,138 +2,482 @@
   "info": {
     "name": "THLTW_API_Part1",
     "_postman_id": "c1f7b9e0-1111-2222-3333-444455556666",
-    "description": "Bộ sưu tập API kiểm thử bài thực hành Laravel Phần 1 (THLTW)",
+    "description": "Bộ sưu tập API kiểm thử hoàn chỉnh theo Bài giảng Xây dựng API với Laravel (Phần 1) — Học phần Thực hành Lập trình Web (229221). Bao gồm Ví dụ mẫu, Bài 1, Bài 2, Bài 3, các trường hợp lỗi 404/401/422 và test script tự động.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    }
+  ],
   "item": [
     {
-      "name": "1. GET Categories List (Ví dụ mẫu)",
-      "request": {
-        "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "application/json" }
-        ],
-        "url": {
-          "raw": "http://127.0.0.1:8000/api/categories",
-          "protocol": "http",
-          "host": ["127", "0", "0", "1"],
-          "port": "8000",
-          "path": ["api", "categories"]
+      "name": "0. Ví dụ mẫu - Danh mục (GET /api/categories)",
+      "item": [
+        {
+          "name": "GET Danh sách danh mục gốc kèm danh mục con (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response wraps array in data key', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('data').that.is.an('array');",
+                  "    pm.expect(json.data.length).to.be.above(0);",
+                  "    pm.expect(json.data[0]).to.have.property('children').that.is.an('array');",
+                  "});",
+                  "pm.test('Hidden category (status = 0) is excluded', function () {",
+                  "    const slugs = pm.response.json().data.map(c => c.slug);",
+                  "    pm.expect(slugs).to.not.include('hang-thanh-ly');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": ["{{base_url}}"],
+              "path": ["categories"]
+            }
+          }
         }
-      }
+      ]
     },
     {
-      "name": "2. GET Category Detail - 200 OK (Bài 1)",
-      "request": {
-        "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "application/json" }
-        ],
-        "url": {
-          "raw": "http://127.0.0.1:8000/api/categories/phu-kien",
-          "protocol": "http",
-          "host": ["127", "0", "0", "1"],
-          "port": "8000",
-          "path": ["api", "categories", "phu-kien"]
+      "name": "1. Bài 1 - Chi tiết danh mục (GET /api/categories/{slug})",
+      "item": [
+        {
+          "name": "GET Chi tiết danh mục theo slug - Hợp lệ (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns category wrapped in data with children', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data.slug).to.eql('phu-kien');",
+                  "    pm.expect(json.data.children).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories/phu-kien",
+              "host": ["{{base_url}}"],
+              "path": ["categories", "phu-kien"]
+            }
+          }
+        },
+        {
+          "name": "GET Chi tiết danh mục - Không tồn tại (404 Not Found)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Returns JSON error message', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories/khong-co-that",
+              "host": ["{{base_url}}"],
+              "path": ["categories", "khong-co-that"]
+            }
+          }
+        },
+        {
+          "name": "GET Chi tiết danh mục - Danh mục đang ẩn status=0 (404 Not Found)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Hidden category returns 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/categories/hang-thanh-ly",
+              "host": ["{{base_url}}"],
+              "path": ["categories", "hang-thanh-ly"]
+            }
+          }
         }
-      }
+      ]
     },
     {
-      "name": "3. GET Category Detail - 404 Not Found (Bài 1)",
-      "request": {
-        "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "application/json" }
-        ],
-        "url": {
-          "raw": "http://127.0.0.1:8000/api/categories/khong-ton-tai",
-          "protocol": "http",
-          "host": ["127", "0", "0", "1"],
-          "port": "8000",
-          "path": ["api", "categories", "khong-ton-tai"]
+      "name": "2. Bài 2 - Thương hiệu (GET /api/brands)",
+      "item": [
+        {
+          "name": "GET Danh sách thương hiệu đang hiển thị (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns active brands wrapped in data', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('data').that.is.an('array');",
+                  "    const slugs = json.data.map(b => b.slug);",
+                  "    pm.expect(slugs).to.include('apple');",
+                  "    pm.expect(slugs).to.not.include('thuong-hieu-tam-an');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/brands",
+              "host": ["{{base_url}}"],
+              "path": ["brands"]
+            }
+          }
+        },
+        {
+          "name": "GET Chi tiết thương hiệu theo slug (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns Apple brand', function () {",
+                  "    pm.expect(pm.response.json().data.slug).to.eql('apple');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/brands/apple",
+              "host": ["{{base_url}}"],
+              "path": ["brands", "apple"]
+            }
+          }
+        },
+        {
+          "name": "GET Chi tiết thương hiệu - Không tồn tại (404 Not Found)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/brands/khong-co-that",
+              "host": ["{{base_url}}"],
+              "path": ["brands", "khong-co-that"]
+            }
+          }
         }
-      }
+      ]
     },
     {
-      "name": "4. GET Brands List (Bài 2)",
-      "request": {
-        "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "application/json" }
-        ],
-        "url": {
-          "raw": "http://127.0.0.1:8000/api/brands",
-          "protocol": "http",
-          "host": ["127", "0", "0", "1"],
-          "port": "8000",
-          "path": ["api", "brands"]
+      "name": "3. Bài 3 - Sản phẩm phân trang (GET /api/products)",
+      "item": [
+        {
+          "name": "GET Danh sách sản phẩm - Trang 1 (12 sản phẩm + links & meta)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Page 1 returns exactly 12 items with links and meta', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.be.an('array').with.lengthOf(12);",
+                  "    pm.expect(json).to.have.property('links');",
+                  "    pm.expect(json).to.have.property('meta');",
+                  "    pm.expect(json.meta.current_page).to.eql(1);",
+                  "    pm.expect(json.meta.per_page).to.eql(12);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products",
+              "host": ["{{base_url}}"],
+              "path": ["products"]
+            }
+          }
+        },
+        {
+          "name": "GET Danh sách sản phẩm - Trang 2 (?page=2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Page 2 returns remaining items and meta.current_page = 2', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.be.an('array').with.lengthOf(6);",
+                  "    pm.expect(json.meta.current_page).to.eql(2);",
+                  "    pm.expect(json.meta.per_page).to.eql(12);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products?page=2",
+              "host": ["{{base_url}}"],
+              "path": ["products"],
+              "query": [
+                { "key": "page", "value": "2" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Sản phẩm nổi bật (Route cố định trước {slug})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('All items are featured', function () {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data.length).to.be.above(0);",
+                  "    data.forEach(item => pm.expect(item.featured).to.eql(true));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/featured",
+              "host": ["{{base_url}}"],
+              "path": ["products", "featured"]
+            }
+          }
+        },
+        {
+          "name": "GET Chi tiết sản phẩm theo slug (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Includes category and brand', function () {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data.slug).to.eql('iphone-16-pro-max-256gb');",
+                  "    pm.expect(data).to.have.property('category');",
+                  "    pm.expect(data).to.have.property('brand');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/iphone-16-pro-max-256gb",
+              "host": ["{{base_url}}"],
+              "path": ["products", "iphone-16-pro-max-256gb"]
+            }
+          }
+        },
+        {
+          "name": "GET Chi tiết sản phẩm - Không tồn tại (404 Not Found)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/khong-co-that",
+              "host": ["{{base_url}}"],
+              "path": ["products", "khong-co-that"]
+            }
+          }
         }
-      }
+      ]
     },
     {
-      "name": "5. GET Products Page 1 - 12 items (Bài 3)",
-      "request": {
-        "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "application/json" }
-        ],
-        "url": {
-          "raw": "http://127.0.0.1:8000/api/products",
-          "protocol": "http",
-          "host": ["127", "0", "0", "1"],
-          "port": "8000",
-          "path": ["api", "products"]
+      "name": "4. Kiểm thử mã lỗi 401 & FormRequest 422 (Mục 4.3 & 4.4)",
+      "item": [
+        {
+          "name": "GET /api/user - Chưa đăng nhập (401 Unauthorized)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/user",
+              "host": ["{{base_url}}"],
+              "path": ["user"]
+            }
+          }
+        },
+        {
+          "name": "POST /api/admin/categories - Thiếu tên (422 Validation Error)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Returns validation errors for name', function () {",
+                  "    pm.expect(pm.response.json().errors).to.have.property('name');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/categories",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "categories"]
+            }
+          }
         }
-      }
-    },
-    {
-      "name": "6. GET Products Page 2 (Bài 3)",
-      "request": {
-        "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "application/json" }
-        ],
-        "url": {
-          "raw": "http://127.0.0.1:8000/api/products?page=2",
-          "protocol": "http",
-          "host": ["127", "0", "0", "1"],
-          "port": "8000",
-          "path": ["api", "products"],
-          "query": [{ "key": "page", "value": "2" }]
-        }
-      }
-    },
-    {
-      "name": "7. GET Featured Products",
-      "request": {
-        "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "application/json" }
-        ],
-        "url": {
-          "raw": "http://127.0.0.1:8000/api/products/featured",
-          "protocol": "http",
-          "host": ["127", "0", "0", "1"],
-          "port": "8000",
-          "path": ["api", "products", "featured"]
-        }
-      }
-    },
-    {
-      "name": "8. GET Product Detail",
-      "request": {
-        "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "application/json" }
-        ],
-        "url": {
-          "raw": "http://127.0.0.1:8000/api/products/iphone-16-pro-max-256gb",
-          "protocol": "http",
-          "host": ["127", "0", "0", "1"],
-          "port": "8000",
-          "path": ["api", "products", "iphone-16-pro-max-256gb"]
-        }
-      }
+      ]
     }
   ]
 }

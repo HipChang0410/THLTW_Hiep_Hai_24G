@@ -7,8 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Schema;
 
 class DatabaseSeeder extends Seeder
 {
@@ -26,12 +25,12 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Xóa sạch dữ liệu cũ theo đúng thứ tự khóa ngoại
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        // Xóa sạch dữ liệu cũ theo đúng thứ tự khóa ngoại (tương thích cả MySQL và SQLite)
+        Schema::disableForeignKeyConstraints();
         Product::truncate();
         Category::truncate();
         Brand::truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        Schema::enableForeignKeyConstraints();
 
         // 2. Tạo Danh mục (Categories) - Gốc & Con
         $catPhone = Category::create([
@@ -186,6 +185,15 @@ class DatabaseSeeder extends Seeder
             'description' => 'Thương hiệu phụ kiện sạc số 1 thế giới',
             'sort_order'  => 6,
             'status'      => 1,
+        ]);
+
+        // Thương hiệu ẩn để test lọc status = 1 (Brand::active())
+        Brand::create([
+            'name'        => 'Thương hiệu tạm ẩn',
+            'slug'        => 'thuong-hieu-tam-an',
+            'description' => 'Thương hiệu ngừng hợp tác để kiểm thử scopeActive',
+            'sort_order'  => 99,
+            'status'      => 0,
         ]);
 
         // 4. Tạo Sản phẩm mẫu (18 sản phẩm để kiểm thử phân trang 12 sp/trang)
@@ -415,5 +423,21 @@ class DatabaseSeeder extends Seeder
                 'status'  => 1,
             ]));
         }
+
+        // Sản phẩm ẩn để test lọc status = 1 (Product::active())
+        Product::create([
+            'name'        => 'Sản phẩm ngừng kinh doanh',
+            'slug'        => 'san-pham-ngung-kinh-doanh',
+            'category_id' => $catPhone->id,
+            'brand_id'    => $brandApple->id,
+            'price'       => 9990000,
+            'sale_price'  => null,
+            'thumb'       => 'products/hidden.jpg',
+            'description' => 'Sản phẩm ẩn để kiểm thử scopeActive()',
+            'content'     => 'Sản phẩm không còn mở bán.',
+            'qty'         => 0,
+            'featured'    => 1,
+            'status'      => 0,
+        ]);
     }
 }

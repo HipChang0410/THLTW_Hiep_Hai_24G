@@ -15,7 +15,7 @@ class BrandController extends Controller
         $perPage = max(1, min((int) request('per_page', 12), 100));
 
         return BrandResource::collection(
-            Brand::active()->orderBy('sort_order')->paginate($perPage)
+            Brand::active()->orderBy('sort_order')->paginate($perPage)->withQueryString()
         );
     }
 

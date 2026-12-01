@@ -15,7 +15,7 @@ class ProductController extends Controller
         $perPage = max(1, min((int) request('per_page', 12), 100));
 
         return ProductResource::collection(
-            Product::active()->with(['category', 'brand'])->orderBy('id')->paginate($perPage)
+            Product::active()->with(['category', 'brand'])->orderBy('id')->paginate($perPage)->withQueryString()
         );
     }
 
