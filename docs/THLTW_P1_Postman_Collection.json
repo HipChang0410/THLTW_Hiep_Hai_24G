@@ -43,12 +43,25 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/categories",
-              "host": ["{{base_url}}"],
-              "path": ["categories"]
+              "raw": "http://127.0.0.1:8000/api/categories",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         }
@@ -80,12 +93,26 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/categories/phu-kien",
-              "host": ["{{base_url}}"],
-              "path": ["categories", "phu-kien"]
+              "raw": "http://127.0.0.1:8000/api/categories/phu-kien",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "phu-kien"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         },
@@ -110,12 +137,26 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/categories/khong-co-that",
-              "host": ["{{base_url}}"],
-              "path": ["categories", "khong-co-that"]
+              "raw": "http://127.0.0.1:8000/api/categories/khong-co-that",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "khong-co-that"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         },
@@ -137,12 +178,26 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/categories/hang-thanh-ly",
-              "host": ["{{base_url}}"],
-              "path": ["categories", "hang-thanh-ly"]
+              "raw": "http://127.0.0.1:8000/api/categories/hang-thanh-ly",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "hang-thanh-ly"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         }
@@ -176,12 +231,25 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/brands",
-              "host": ["{{base_url}}"],
-              "path": ["brands"]
+              "raw": "http://127.0.0.1:8000/api/brands",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "brands"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         },
@@ -206,12 +274,26 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/brands/apple",
-              "host": ["{{base_url}}"],
-              "path": ["brands", "apple"]
+              "raw": "http://127.0.0.1:8000/api/brands/apple",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "brands",
+                "apple"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         },
@@ -233,12 +315,26 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/brands/khong-co-that",
-              "host": ["{{base_url}}"],
-              "path": ["brands", "khong-co-that"]
+              "raw": "http://127.0.0.1:8000/api/brands/khong-co-that",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "brands",
+                "khong-co-that"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         }
@@ -273,12 +369,25 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/products",
-              "host": ["{{base_url}}"],
-              "path": ["products"]
+              "raw": "http://127.0.0.1:8000/api/products",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         },
@@ -306,15 +415,31 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/products?page=2",
-              "host": ["{{base_url}}"],
-              "path": ["products"],
+              "raw": "http://127.0.0.1:8000/api/products?page=2",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
               "query": [
-                { "key": "page", "value": "2" }
-              ]
+                {
+                  "key": "page",
+                  "value": "2"
+                }
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         },
@@ -341,12 +466,26 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/products/featured",
-              "host": ["{{base_url}}"],
-              "path": ["products", "featured"]
+              "raw": "http://127.0.0.1:8000/api/products/featured",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "products",
+                "featured"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         },
@@ -374,12 +513,26 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/products/iphone-16-pro-max-256gb",
-              "host": ["{{base_url}}"],
-              "path": ["products", "iphone-16-pro-max-256gb"]
+              "raw": "http://127.0.0.1:8000/api/products/iphone-16-pro-max-256gb",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "products",
+                "iphone-16-pro-max-256gb"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         },
@@ -401,12 +554,26 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/products/khong-co-that",
-              "host": ["{{base_url}}"],
-              "path": ["products", "khong-co-that"]
+              "raw": "http://127.0.0.1:8000/api/products/khong-co-that",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "products",
+                "khong-co-that"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         }
@@ -433,12 +600,25 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Accept", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ],
             "url": {
-              "raw": "{{base_url}}/user",
-              "host": ["{{base_url}}"],
-              "path": ["user"]
+              "raw": "http://127.0.0.1:8000/api/user",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "user"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         },
@@ -463,17 +643,34 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"\"\n}"
             },
             "url": {
-              "raw": "{{base_url}}/admin/categories",
-              "host": ["{{base_url}}"],
-              "path": ["admin", "categories"]
+              "raw": "http://127.0.0.1:8000/api/admin/categories",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories"
+              ],
+              "protocol": "http",
+              "port": "8000"
             }
           }
         }
