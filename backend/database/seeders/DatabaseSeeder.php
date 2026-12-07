@@ -27,7 +27,10 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $this->call(AdminSeeder::class);
+        $this->call([
+            AdminSeeder::class,
+            CouponSeeder::class,
+        ]);
 
         Admin::updateOrCreate(
             ['username' => 'admin_locked'],

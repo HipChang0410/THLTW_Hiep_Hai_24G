@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
+  ApiError,
   apiFetch,
   Brand,
   Category,
   formatVnd,
+  getStoredToken,
+  notifyCartChanged,
   PaginationMeta,
   Product,
 } from "@/lib/api";
@@ -71,6 +75,7 @@ function ProductArtwork({ product }: { product: Product }) {
 }
 
 export default function HomePage() {
+  const router = useRouter();
   const [categories, setCategories] = useState<Category[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [featured, setFeatured] = useState<Product[]>([]);
@@ -83,8 +88,14 @@ export default function HomePage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [cartNotice, setCartNotice] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+  const [addingId, setAddingId] = useState<number | null>(null);
 
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
+  const [detailQty, setDetailQty] = useState(1);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
   useEffect(() => {
@@ -181,6 +192,7 @@ export default function HomePage() {
 
   async function openProductDetail(slug: string) {
     setLoadingDetail(true);
+    setDetailQty(1);
     try {
       const res = await apiFetch<{ data: Product }>(`/products/${slug}`);
       setDetailProduct(res.data);
@@ -188,6 +200,38 @@ export default function HomePage() {
       // ignore
     } finally {
       setLoadingDetail(false);
+    }
+  }
+
+  async function handleAddToCart(product: Product, quantity = 1) {
+    if (!getStoredToken("member")) {
+      router.push("/login");
+      return;
+    }
+    setAddingId(product.id);
+    try {
+      await apiFetch("/cart/items", {
+        method: "POST",
+        auth: "member",
+        body: { product_id: product.id, quantity },
+      });
+      notifyCartChanged();
+      setCartNotice({
+        type: "success",
+        text: `Đã thêm ${quantity} × "${product.name}" vào giỏ hàng!`,
+      });
+      setTimeout(() => setCartNotice(null), 4000);
+    } catch (err) {
+      setCartNotice({
+        type: "error",
+        text:
+          err instanceof ApiError
+            ? err.message
+            : "Không thể thêm vào giỏ hàng.",
+      });
+      setTimeout(() => setCartNotice(null), 4000);
+    } finally {
+      setAddingId(null);
     }
   }
 
@@ -234,6 +278,26 @@ export default function HomePage() {
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error}
+        </div>
+      )}
+
+      {cartNotice && (
+        <div
+          className={`fixed bottom-5 right-5 z-50 rounded-2xl px-4 py-3 text-sm font-medium shadow-lg border flex items-center gap-3 ${
+            cartNotice.type === "success"
+              ? "bg-emerald-600 text-white border-emerald-700"
+              : "bg-rose-600 text-white border-rose-700"
+          }`}
+        >
+          <span>{cartNotice.text}</span>
+          {cartNotice.type === "success" && (
+            <Link
+              href="/cart"
+              className="px-2.5 py-1 rounded-lg bg-white text-emerald-700 text-xs font-bold hover:bg-emerald-50"
+            >
+              Xem giỏ
+            </Link>
+          )}
         </div>
       )}
 
@@ -439,15 +503,35 @@ export default function HomePage() {
                         </p>
                       )}
                     </div>
-                    <div className="pt-1 border-t border-slate-100">
-                      <div className="text-base font-bold text-rose-600">
-                        {formatVnd(item.sale_price ?? item.price)}
-                      </div>
-                      {item.sale_price && item.sale_price < item.price && (
-                        <div className="text-xs text-slate-400 line-through">
-                          {formatVnd(item.price)}
+                    <div className="pt-2 border-t border-slate-100 flex items-end justify-between gap-2">
+                      <div>
+                        <div className="text-base font-bold text-rose-600">
+                          {formatVnd(item.sale_price ?? item.price)}
                         </div>
-                      )}
+                        {item.sale_price && item.sale_price < item.price && (
+                          <div className="text-xs text-slate-400 line-through">
+                            {formatVnd(item.price)}
+                          </div>
+                        )}
+                      </div>
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleAddToCart(item, 1);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleAddToCart(item, 1);
+                          }
+                        }}
+                        className="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shrink-0"
+                      >
+                        {addingId === item.id ? "..." : "+ Giỏ"}
+                      </span>
                     </div>
                   </div>
                 </button>
@@ -540,6 +624,43 @@ export default function HomePage() {
                     {detailProduct.content}
                   </p>
                 )}
+
+                <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
+                  <div className="inline-flex items-center border border-slate-300 rounded-xl overflow-hidden bg-slate-50">
+                    <button
+                      type="button"
+                      onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
+                      className="w-9 h-9 font-bold text-slate-700 hover:bg-slate-200 cursor-pointer"
+                    >
+                      −
+                    </button>
+                    <span className="w-10 text-center text-sm font-semibold">
+                      {detailQty}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDetailQty((q) => Math.min(detailProduct.qty || 1, q + 1))
+                      }
+                      className="w-9 h-9 font-bold text-slate-700 hover:bg-slate-200 cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={addingId === detailProduct.id}
+                    onClick={async () => {
+                      await handleAddToCart(detailProduct, detailQty);
+                      setDetailProduct(null);
+                    }}
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {addingId === detailProduct.id
+                      ? "Đang thêm..."
+                      : "Thêm vào giỏ hàng"}
+                  </button>
+                </div>
 
                 <div className="text-xs text-slate-400">
                   Slug API: <code>GET /api/products/{detailProduct.slug}</code>

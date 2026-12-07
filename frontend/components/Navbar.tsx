@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   Admin,
   apiFetch,
+  CartData,
   getStoredToken,
   Member,
   setStoredToken,
@@ -16,6 +17,7 @@ export default function Navbar() {
   const router = useRouter();
   const [member, setMember] = useState<Member | null>(null);
   const [admin, setAdmin] = useState<Admin | null>(null);
+  const [cartQty, setCartQty] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -24,16 +26,24 @@ export default function Navbar() {
       const mToken = getStoredToken("member");
       if (mToken) {
         try {
-          const res = await apiFetch<{ data: Member }>("/auth/me", {
-            auth: "member",
-          });
-          if (active) setMember(res.data);
+          const [meRes, cartRes] = await Promise.all([
+            apiFetch<{ data: Member }>("/auth/me", { auth: "member" }),
+            apiFetch<{ data: CartData }>("/cart", { auth: "member" }),
+          ]);
+          if (active) {
+            setMember(meRes.data);
+            setCartQty(cartRes.data?.total_items ?? 0);
+          }
         } catch {
           setStoredToken("member", null);
-          if (active) setMember(null);
+          if (active) {
+            setMember(null);
+            setCartQty(0);
+          }
         }
       } else if (active) {
         setMember(null);
+        setCartQty(0);
       }
 
       const aToken = getStoredToken("admin");
@@ -52,15 +62,31 @@ export default function Navbar() {
       }
     }
 
+    async function refreshCartOnly() {
+      if (!getStoredToken("member")) {
+        if (active) setCartQty(0);
+        return;
+      }
+      try {
+        const cartRes = await apiFetch<{ data: CartData }>("/cart", {
+          auth: "member",
+        });
+        if (active) setCartQty(cartRes.data?.total_items ?? 0);
+      } catch {
+        // ignore
+      }
+    }
+
     loadSession();
 
-    const onAuthChanged = () => {
-      loadSession();
-    };
+    const onAuthChanged = () => loadSession();
+    const onCartChanged = () => refreshCartOnly();
     window.addEventListener("thltw-auth-changed", onAuthChanged);
+    window.addEventListener("thltw-cart-changed", onCartChanged);
     return () => {
       active = false;
       window.removeEventListener("thltw-auth-changed", onAuthChanged);
+      window.removeEventListener("thltw-cart-changed", onCartChanged);
     };
   }, [pathname]);
 
@@ -72,6 +98,7 @@ export default function Navbar() {
     }
     setStoredToken("member", null);
     setMember(null);
+    setCartQty(0);
     router.push("/");
   }
 
@@ -108,6 +135,31 @@ export default function Navbar() {
               Cửa hàng
             </Link>
             <Link
+              href="/cart"
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition inline-flex items-center gap-1.5 ${
+                isActive("/cart")
+                  ? "bg-blue-50 text-blue-700"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              }`}
+            >
+              Giỏ hàng
+              {cartQty > 0 && (
+                <span className="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-600 text-white leading-none">
+                  {cartQty}
+                </span>
+              )}
+            </Link>
+            <Link
+              href="/orders"
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition ${
+                isActive("/orders")
+                  ? "bg-blue-50 text-blue-700"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              }`}
+            >
+              Đơn hàng
+            </Link>
+            <Link
               href="/account"
               className={`px-3 py-2 rounded-lg text-sm font-medium transition ${
                 isActive("/account")
@@ -131,6 +183,13 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-2.5">
+          <Link
+            href="/cart"
+            className="md:hidden px-2.5 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-700"
+          >
+            🛒 {cartQty}
+          </Link>
+
           {member ? (
             <>
               <Link

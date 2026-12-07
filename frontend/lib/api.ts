@@ -77,6 +77,64 @@ export interface PaginationMeta {
   total: number;
 }
 
+export interface CartItem {
+  id: number;
+  product_id: number;
+  product_name: string;
+  thumb: string | null;
+  unit_price: number;
+  quantity: number;
+  stock_available: number;
+  line_total: number;
+}
+
+export interface CartData {
+  cart_id: number;
+  items: CartItem[];
+  total_items: number;
+  subtotal: number;
+}
+
+export interface AppliedCouponData {
+  coupon_code: string;
+  subtotal: number;
+  discount_amount: number;
+  total_amount: number;
+}
+
+export interface OrderItem {
+  id: number;
+  order_id: number;
+  product_id: number;
+  product_name: string;
+  price: number | string;
+  quantity: number;
+  total: number | string;
+}
+
+export interface Order {
+  id: number;
+  order_code: string;
+  member_id: number;
+  coupon_id: number | null;
+  subtotal: number | string;
+  discount_amount: number | string;
+  total_amount: number | string;
+  shipping_name: string;
+  shipping_phone: string;
+  shipping_address: string;
+  note: string | null;
+  status: string;
+  created_at: string | null;
+  items?: OrderItem[];
+}
+
+export function notifyCartChanged() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("thltw-cart-changed"));
+  }
+}
+
 export class ApiError extends Error {
   status: number;
   errors?: Record<string, string[]>;
