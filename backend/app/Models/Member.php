@@ -8,10 +8,10 @@ use Laravel\Sanctum\HasApiTokens;
 
 class Member extends Authenticatable
 {
-    use HasApiTokens;
+    use HasApiTokens; // có createToken(), tokens(), currentAccessToken()
 
     protected $fillable = [
-        'name',
+        'full_name',
         'email',
         'password',
         'phone',
@@ -22,13 +22,15 @@ class Member extends Authenticatable
 
     protected $hidden = [
         'password',
+        'reset_token',
     ];
 
     protected function casts(): array
     {
         return [
-            'password' => 'hashed',
-            'status'   => 'integer',
+            'password'      => 'hashed', // gán mật khẩu thường -> tự động băm
+            'status'        => 'integer',
+            'reset_expires' => 'datetime',
         ];
     }
 

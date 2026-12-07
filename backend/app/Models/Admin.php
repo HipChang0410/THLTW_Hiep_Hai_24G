@@ -10,14 +10,16 @@ class Admin extends Authenticatable
 {
     use HasApiTokens;
 
+    public const UPDATED_AT = null; // bảng admins chỉ có created_at
+
     protected $fillable = [
-        'name',
-        'email',
+        'username',
         'password',
-        'phone',
-        'avatar',
+        'full_name',
+        'email',
         'role',
         'status',
+        'last_login',
     ];
 
     protected $hidden = [
@@ -27,8 +29,9 @@ class Admin extends Authenticatable
     protected function casts(): array
     {
         return [
-            'password' => 'hashed',
-            'status'   => 'integer',
+            'password'   => 'hashed',
+            'status'     => 'integer',
+            'last_login' => 'datetime',
         ];
     }
 

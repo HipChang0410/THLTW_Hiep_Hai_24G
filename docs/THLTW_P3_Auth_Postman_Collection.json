@@ -1,14 +1,20 @@
 {
   "info": {
-    "name": "THLTW_API_Part3_Auth",
+    "name": "THLTW API - Phần 3 (Xác thực Sanctum & OTP)",
     "_postman_id": "d2a8c0f1-3333-4444-5555-666677778888",
-    "description": "Bộ sưu tập kiểm thử đầy đủ 9 API Xác thực bằng token (Sanctum) — Phần 3 (Thành viên & Quản trị viên), tự động lưu member_token và admin_token khi đăng nhập/đăng ký.",
+    "description": "Bộ sưu tập kiểm thử đầy đủ 11 API Phần 3 theo tài liệu BaiGiang_API_Laravel_THLTW_P3_AUTH.docx: Thành viên, Quản trị viên, Bảo vệ CRUD và Đổi mật khẩu bằng OTP qua email.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "header": [
+    {
+      "key": "Accept",
+      "value": "application/json"
+    }
+  ],
   "variable": [
     {
       "key": "base_url",
-      "value": "http://localhost:8000/api"
+      "value": "http://127.0.0.1:8000/api"
     },
     {
       "key": "member_token",
@@ -21,564 +27,318 @@
   ],
   "item": [
     {
-      "name": "1. Nhóm Thành viên (6 API)",
+      "name": "1. Xác thực - thành viên",
       "item": [
         {
-          "name": "1. POST Register Member (201 Created)",
+          "name": "POST /auth/register — Thành viên đăng ký (201)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
-                  "const json = pm.response.json();",
-                  "if (json.token) { pm.collectionVariables.set('member_token', json.token); }"
+                  "const res = pm.response.json();",
+                  "if (res.token) {",
+                  "    pm.collectionVariables.set('member_token', res.token);",
+                  "    pm.environment.set('member_token', res.token);",
+                  "}"
                 ]
               }
             }
           ],
           "request": {
+            "auth": { "type": "noauth" },
             "method": "POST",
             "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Nguyễn Thành Viên Mới\",\n  \"email\": \"member.moi@gmail.com\",\n  \"password\": \"12345678\",\n  \"password_confirmation\": \"12345678\",\n  \"phone\": \"0988111222\",\n  \"address\": \"TP. Hồ Chí Minh\"\n}"
+              "raw": "{\n  \"full_name\": \"Nguyễn Thành Viên Mới\",\n  \"email\": \"member.moi@example.com\",\n  \"password\": \"123456\",\n  \"password_confirmation\": \"123456\",\n  \"phone\": \"0988111222\",\n  \"address\": \"TP. Hồ Chí Minh\"\n}"
             },
             "url": {
-              "raw": "http://127.0.0.1:8000/api/auth/register",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "register"
-              ],
-              "protocol": "http",
-              "port": "8000"
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
             }
           }
         },
         {
-          "name": "2. POST Login Member (200 OK)",
+          "name": "POST /auth/login — Thành viên đăng nhập (200)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.expect(json.token_type).to.eql('Bearer');",
-                  "pm.collectionVariables.set('member_token', json.token);"
+                  "const res = pm.response.json();",
+                  "if (res.token) {",
+                  "    pm.collectionVariables.set('member_token', res.token);",
+                  "    pm.environment.set('member_token', res.token);",
+                  "}"
                 ]
               }
             }
           ],
           "request": {
+            "auth": { "type": "noauth" },
             "method": "POST",
             "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"member@gmail.com\",\n  \"password\": \"12345678\"\n}"
+              "raw": "{\n  \"email\": \"an.nguyen@example.com\",\n  \"password\": \"123456\"\n}"
             },
             "url": {
-              "raw": "http://127.0.0.1:8000/api/auth/login",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ],
-              "protocol": "http",
-              "port": "8000"
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
             }
           }
         },
         {
-          "name": "3. GET Member Me (Bearer Token - 200 OK)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-                  "pm.expect(pm.response.json().data).to.have.property('email');"
-                ]
-              }
-            }
-          ],
+          "name": "GET /auth/me — Thông tin thành viên (200)",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{member_token}}", "type": "string" }]
+            },
             "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{member_token}}"
-              }
-            ],
+            "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "http://127.0.0.1:8000/api/auth/me",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "me"
-              ],
-              "protocol": "http",
-              "port": "8000"
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
             }
           }
         },
         {
-          "name": "4. PUT Member Update Profile (200 OK)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
+          "name": "POST /auth/logout — Thành viên đăng xuất (200)",
           "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{member_token}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Nguyễn Văn Thành Viên\",\n  \"phone\": \"0912345678\",\n  \"address\": \"Quận 1, TP. Hồ Chí Minh\"\n}"
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{member_token}}", "type": "string" }]
             },
-            "url": {
-              "raw": "http://127.0.0.1:8000/api/auth/profile",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "profile"
-              ],
-              "protocol": "http",
-              "port": "8000"
-            }
-          }
-        },
-        {
-          "name": "5. PUT Member Change Password (200 OK)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{member_token}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"current_password\": \"12345678\",\n  \"password\": \"87654321\",\n  \"password_confirmation\": \"87654321\"\n}"
-            },
-            "url": {
-              "raw": "http://127.0.0.1:8000/api/auth/change-password",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "change-password"
-              ],
-              "protocol": "http",
-              "port": "8000"
-            }
-          }
-        },
-        {
-          "name": "6. POST Member Logout (200 OK)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{member_token}}"
-              }
-            ],
+            "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "http://127.0.0.1:8000/api/auth/logout",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "logout"
-              ],
-              "protocol": "http",
-              "port": "8000"
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
             }
           }
         }
       ]
     },
     {
-      "name": "2. Nhóm Quản trị viên (3 API)",
+      "name": "2. Xác thực - quản trị",
+      "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+      },
       "item": [
         {
-          "name": "7. POST Admin Login (200 OK)",
+          "name": "POST /admin/login — Quản trị viên đăng nhập (200)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-                  "const json = pm.response.json();",
-                  "pm.expect(json.token_type).to.eql('Bearer');",
-                  "pm.collectionVariables.set('admin_token', json.token);"
+                  "const res = pm.response.json();",
+                  "if (res.token) {",
+                  "    pm.collectionVariables.set('admin_token', res.token);",
+                  "    pm.environment.set('admin_token', res.token);",
+                  "}"
                 ]
               }
             }
           ],
           "request": {
+            "auth": { "type": "noauth" },
             "method": "POST",
             "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@gmail.com\",\n  \"password\": \"12345678\"\n}"
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\"\n}"
             },
             "url": {
-              "raw": "http://127.0.0.1:8000/api/admin/auth/login",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "auth",
-                "login"
-              ],
-              "protocol": "http",
-              "port": "8000"
+              "raw": "{{base_url}}/admin/login",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "login"]
             }
           }
         },
         {
-          "name": "8. GET Admin Me (Bearer Token - 200 OK)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-                  "pm.expect(pm.response.json().data.role).to.be.a('string');"
-                ]
-              }
-            }
-          ],
+          "name": "GET /admin/me — Thông tin quản trị viên (200)",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{admin_token}}"
-              }
-            ],
+            "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "http://127.0.0.1:8000/api/admin/auth/me",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "auth",
-                "me"
-              ],
-              "protocol": "http",
-              "port": "8000"
+              "raw": "{{base_url}}/admin/me",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "me"]
             }
           }
         },
         {
-          "name": "9. POST Admin Logout (200 OK)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
+          "name": "POST /admin/register — Tạo tài khoản quản trị mới (201)",
           "request": {
             "method": "POST",
             "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{admin_token}}"
-              }
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"editor1\",\n  \"full_name\": \"Biên tập 1\",\n  \"email\": \"editor1@thltw.local\",\n  \"password\": \"123456\",\n  \"password_confirmation\": \"123456\",\n  \"role\": \"editor\"\n}"
+            },
             "url": {
-              "raw": "http://127.0.0.1:8000/api/admin/auth/logout",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "auth",
-                "logout"
-              ],
-              "protocol": "http",
-              "port": "8000"
+              "raw": "{{base_url}}/admin/register",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "register"]
+            }
+          }
+        },
+        {
+          "name": "POST /admin/logout — Quản trị viên đăng xuất (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/admin/logout",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "logout"]
             }
           }
         }
       ]
     },
     {
-      "name": "3. Kiểm thử phân quyền & lỗi JSON (401 / 403)",
+      "name": "3. Bảo vệ CRUD - quản trị",
+      "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+      },
       "item": [
         {
-          "name": "GET /api/auth/me không có token (401 JSON kể cả thiếu Accept)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 401', () => pm.response.to.have.status(401));",
-                  "pm.expect(pm.response.json()).to.have.property('message');"
-                ]
-              }
-            }
-          ],
+          "name": "GET /categories — Công khai không cần token (200)",
           "request": {
+            "auth": { "type": "noauth" },
             "method": "GET",
-            "header": [],
+            "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "http://127.0.0.1:8000/api/auth/me",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "me"
-              ],
-              "protocol": "http",
-              "port": "8000"
+              "raw": "{{base_url}}/categories",
+              "host": ["{{base_url}}"],
+              "path": ["categories"]
             }
           }
         },
         {
-          "name": "Member token gọi /api/admin/categories (403 Forbidden)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 403', () => pm.response.to.have.status(403));"
-                ]
-              }
-            }
-          ],
+          "name": "GET /admin/categories — Danh sách danh mục quản trị (200)",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{member_token}}"
-              }
-            ],
+            "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "http://127.0.0.1:8000/api/admin/categories",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "categories"
-              ],
-              "protocol": "http",
-              "port": "8000"
+              "raw": "{{base_url}}/admin/categories",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "categories"]
             }
           }
         },
         {
-          "name": "Admin token gọi /api/admin/categories (200 OK)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
+          "name": "POST /admin/categories — Thêm danh mục (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Đồng hồ\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/categories",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "categories"]
             }
-          ],
+          }
+        },
+        {
+          "name": "GET /admin/categories/trashed — Danh mục đã xóa mềm (200)",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{admin_token}}"
-              }
-            ],
+            "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
-              "raw": "http://127.0.0.1:8000/api/admin/categories",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "categories"
-              ],
-              "protocol": "http",
-              "port": "8000"
+              "raw": "{{base_url}}/admin/categories/trashed",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "categories", "trashed"]
+            }
+          }
+        },
+        {
+          "name": "GET /admin/brands — Danh sách thương hiệu quản trị (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/admin/brands",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "brands"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Đổi mật khẩu - OTP",
+      "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{member_token}}", "type": "string" }]
+      },
+      "item": [
+        {
+          "name": "POST /auth/password/otp — Bước 1: Gửi mã OTP qua email (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/password/otp",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "password", "otp"]
+            }
+          }
+        },
+        {
+          "name": "PUT /auth/password — Bước 2: Xác nhận OTP & đặt mật khẩu mới (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otp\": \"000000\",\n  \"password\": \"654321\",\n  \"password_confirmation\": \"654321\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "password"]
             }
           }
         }

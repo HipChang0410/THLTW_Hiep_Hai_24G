@@ -3,9 +3,9 @@
 use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
-use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\MemberAuthController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -14,20 +14,7 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-// ===== XÁC THỰC THÀNH VIÊN (PHẦN 3 — 6 API) =====
-Route::prefix('auth')->group(function () {
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
-
-    Route::middleware(['auth:sanctum', 'user.type:member'])->group(function () {
-        Route::get('/me', [AuthController::class, 'me']);
-        Route::put('/profile', [AuthController::class, 'updateProfile']);
-        Route::put('/change-password', [AuthController::class, 'changePassword']);
-        Route::post('/logout', [AuthController::class, 'logout']);
-    });
-});
-
-// ===== CÔNG KHAI =====
+// ================= CÔNG KHAI (không cần token) =================
 // Route cố định phải khai báo trước route có tham số {slug}
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/id/{id}', [CategoryController::class, 'showById']);
@@ -42,23 +29,51 @@ Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/id/{id}', [ProductController::class, 'showById']);
 Route::get('/products/{slug}', [ProductController::class, 'show']);
 
-// ===== QUẢN TRỊ (PHẦN 3 — 3 API XÁC THỰC ADMIN + BẢO VỆ CRUD BẰNG SANCTUM & user.type:admin) =====
+// ================= THÀNH VIÊN =================
+Route::prefix('auth')->group(function () {
+    // Không cần token
+    Route::post('/register', [MemberAuthController::class, 'register']);
+    Route::post('/login', [MemberAuthController::class, 'login'])->middleware('throttle:5,1,member-login');
+
+    // Cần token thành viên
+    Route::middleware(['auth:sanctum', 'user.type:member'])->group(function () {
+        Route::post('/logout', [MemberAuthController::class, 'logout']);
+        Route::get('/me', [MemberAuthController::class, 'me']);
+
+        // Đổi mật khẩu bằng OTP gửi qua email (Mục 8)
+        Route::post('/password/otp', [MemberAuthController::class, 'sendPasswordOtp'])
+            ->middleware('throttle:3,1,password-otp');
+        Route::put('/password', [MemberAuthController::class, 'changePassword'])
+            ->middleware('throttle:5,1,password-change');
+    });
+});
+
+// ================= QUẢN TRỊ =================
 Route::prefix('admin')->group(function () {
-    Route::post('/auth/login', [AdminAuthController::class, 'login']);
+    // (1) Đăng nhập: chưa có token nên nằm NGOÀI nhóm middleware
+    Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1,admin-login');
 
+    // (2) Mọi route bên dưới bắt buộc có token của Admin
     Route::middleware(['auth:sanctum', 'user.type:admin'])->group(function () {
-        Route::get('/auth/me', [AdminAuthController::class, 'me']);
-        Route::post('/auth/logout', [AdminAuthController::class, 'logout']);
+        // Tài khoản quản trị
+        Route::post('/logout', [AdminAuthController::class, 'logout']);
+        Route::get('/me', [AdminAuthController::class, 'me']);
+        Route::post('/register', [AdminAuthController::class, 'register']);
 
-        // Route /trashed phải khai báo trước apiResource
+        // Danh mục (Phần 2): route cố định /trashed khai báo TRƯỚC apiResource
         Route::get('/categories/trashed', [AdminCategoryController::class, 'trashed']);
-        Route::patch('/categories/{id}/restore', [AdminCategoryController::class, 'restore'])->whereNumber('id');
-        Route::delete('/categories/{id}/force', [AdminCategoryController::class, 'forceDelete'])->whereNumber('id');
+        Route::patch('/categories/{id}/restore', [AdminCategoryController::class, 'restore'])
+            ->whereNumber('id');
+        Route::delete('/categories/{id}/force', [AdminCategoryController::class, 'forceDelete'])
+            ->whereNumber('id');
         Route::apiResource('categories', AdminCategoryController::class);
 
+        // Thương hiệu (Bài tập Phần 2 + Bài tập 5 Phần 3): tự động được bảo vệ bởi nhóm middleware
         Route::get('/brands/trashed', [AdminBrandController::class, 'trashed']);
-        Route::patch('/brands/{id}/restore', [AdminBrandController::class, 'restore'])->whereNumber('id');
-        Route::delete('/brands/{id}/force', [AdminBrandController::class, 'forceDelete'])->whereNumber('id');
+        Route::patch('/brands/{id}/restore', [AdminBrandController::class, 'restore'])
+            ->whereNumber('id');
+        Route::delete('/brands/{id}/force', [AdminBrandController::class, 'forceDelete'])
+            ->whereNumber('id');
         Route::apiResource('brands', AdminBrandController::class);
     });
 });

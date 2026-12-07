@@ -11,36 +11,29 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureUserType
 {
     /**
-     * Kiểm tra loại tài khoản đang xác thực qua Sanctum (member hoặc admin).
+     * Dùng trong route: ->middleware('user.type:admin') hoặc ->middleware('user.type:member')
+     * $type nhận giá trị viết sau dấu hai chấm.
      */
     public function handle(Request $request, Closure $next, string $type): Response
     {
-        $user = $request->user();
-
-        if (! $user) {
-            return response()->json([
-                'message' => 'Bạn chưa đăng nhập.',
-            ], 401);
-        }
-
-        $expectedClass = match ($type) {
-            'member' => Member::class,
+        $classes = [
             'admin'  => Admin::class,
-            default  => null,
-        };
+            'member' => Member::class,
+        ];
 
-        if (! $expectedClass || ! ($user instanceof $expectedClass)) {
-            return response()->json([
-                'message' => 'Bạn không có quyền truy cập tài nguyên này.',
-            ], 403);
+        $user  = $request->user(); // do auth:sanctum xác định từ token
+        $class = $classes[$type] ?? null;
+
+        // Sai loại tài khoản -> 403
+        if (! $class || ! $user instanceof $class) {
+            return response()->json(['message' => 'Bạn không có quyền truy cập chức năng này.'], 403);
         }
 
-        if (isset($user->status) && (int) $user->status !== 1) {
-            return response()->json([
-                'message' => 'Tài khoản của bạn đã bị khóa.',
-            ], 403);
+        // Tài khoản bị khóa sau khi đã đăng nhập -> 403
+        if ((int) $user->status !== 1) {
+            return response()->json(['message' => 'Tài khoản đã bị khóa.'], 403);
         }
 
-        return $next($request);
+        return $next($request); // hợp lệ -> cho đi tiếp vào controller
     }
 }

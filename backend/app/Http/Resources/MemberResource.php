@@ -11,13 +11,14 @@ class MemberResource extends JsonResource
     {
         return [
             'id'         => $this->id,
-            'name'       => $this->name,
+            'full_name'  => $this->full_name,
             'email'      => $this->email,
             'phone'      => $this->phone,
             'address'    => $this->address,
             'avatar'     => $this->avatar,
             'status'     => $this->status,
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            // KHÔNG BAO GIỜ trả password, reset_token
         ];
     }
 }

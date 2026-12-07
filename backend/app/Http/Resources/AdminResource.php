@@ -11,12 +11,12 @@ class AdminResource extends JsonResource
     {
         return [
             'id'         => $this->id,
-            'name'       => $this->name,
+            'username'   => $this->username,
+            'full_name'  => $this->full_name,
             'email'      => $this->email,
-            'phone'      => $this->phone,
-            'avatar'     => $this->avatar,
             'role'       => $this->role,
             'status'     => $this->status,
+            'last_login' => $this->last_login?->format('Y-m-d H:i:s'),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
         ];
     }

@@ -18,56 +18,47 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Tạo tài khoản mẫu (Users, Admins, Members)
+        // 1. Tạo tài khoản mẫu (Users, Admins, Members theo Bài giảng Phần 3)
         User::updateOrCreate(
-            ['email' => 'admin@gmail.com'],
+            ['email' => 'admin@thltw.local'],
             [
-                'name'     => 'Quản Trị Viên',
-                'password' => bcrypt('12345678'),
+                'name'     => 'Quản trị viên',
+                'password' => bcrypt('123456'),
             ]
         );
 
-        Admin::updateOrCreate(
-            ['email' => 'admin@gmail.com'],
-            [
-                'name'     => 'Quản Trị Viên Hệ Thống',
-                'password' => '12345678',
-                'phone'    => '0901234567',
-                'role'     => 'super_admin',
-                'status'   => 1,
-            ]
-        );
+        $this->call(AdminSeeder::class);
 
         Admin::updateOrCreate(
-            ['email' => 'admin.locked@gmail.com'],
+            ['username' => 'admin_locked'],
             [
-                'name'     => 'Quản Trị Viên Bị Khóa',
-                'password' => '12345678',
-                'phone'    => '0909999999',
-                'role'     => 'admin',
-                'status'   => 0,
+                'password'  => '123456',
+                'full_name' => 'Quản trị viên bị khóa',
+                'email'     => 'admin.locked@thltw.local',
+                'role'      => 'admin',
+                'status'    => 0,
             ]
         );
 
         Member::updateOrCreate(
-            ['email' => 'member@gmail.com'],
+            ['email' => 'an.nguyen@example.com'],
             [
-                'name'     => 'Nguyễn Văn Thành Viên',
-                'password' => '12345678',
-                'phone'    => '0912345678',
-                'address'  => 'TP. Hồ Chí Minh',
-                'status'   => 1,
+                'full_name' => 'Nguyễn Văn An',
+                'password'  => '123456',
+                'phone'     => '0912345678',
+                'address'   => 'TP. Hồ Chí Minh',
+                'status'    => 1,
             ]
         );
 
         Member::updateOrCreate(
-            ['email' => 'member.locked@gmail.com'],
+            ['email' => 'member.locked@example.com'],
             [
-                'name'     => 'Thành Viên Bị Khóa',
-                'password' => '12345678',
-                'phone'    => '0919999999',
-                'address'  => 'Hà Nội',
-                'status'   => 0,
+                'full_name' => 'Thành viên bị khóa',
+                'password'  => '123456',
+                'phone'     => '0919999999',
+                'address'   => 'Hà Nội',
+                'status'    => 0,
             ]
         );
 

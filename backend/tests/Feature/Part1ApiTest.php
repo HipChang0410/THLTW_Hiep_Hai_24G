@@ -143,7 +143,7 @@ class Part1ApiTest extends TestCase
         $this->getJson('/api/admin/categories')->assertUnauthorized();
 
         // Xác thực bằng Admin token cho các route quản trị
-        $admin = Admin::where('email', 'admin@gmail.com')->firstOrFail();
+        $admin = Admin::where('username', 'admin')->firstOrFail();
         Sanctum::actingAs($admin);
 
         // 422 khi FormRequest từ chối dữ liệu sai
