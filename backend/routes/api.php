@@ -4,8 +4,10 @@ use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\BrandController;
+use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\MemberAuthController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +48,22 @@ Route::prefix('auth')->group(function () {
         Route::put('/password', [MemberAuthController::class, 'changePassword'])
             ->middleware('throttle:5,1,password-change');
     });
+});
+
+// ================= GIỎ HÀNG & ĐẶT HÀNG (Cần token Member) =================
+Route::middleware(['auth:sanctum', 'user.type:member'])->group(function () {
+    // Giỏ hàng
+    Route::get('/cart', [CartController::class, 'index']);
+    Route::post('/cart/items', [CartController::class, 'store']);
+    Route::put('/cart/items', [CartController::class, 'update']);
+    Route::delete('/cart/items/{product_id}', [CartController::class, 'destroyItem'])->whereNumber('product_id');
+    Route::delete('/cart', [CartController::class, 'clear']);
+
+    // Khuyến mãi & Đặt hàng
+    Route::post('/orders/apply-coupon', [OrderController::class, 'applyCoupon']);
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::post('/orders', [OrderController::class, 'store']);
+    Route::get('/orders/{id}', [OrderController::class, 'show'])->whereNumber('id');
 });
 
 // ================= QUẢN TRỊ =================
