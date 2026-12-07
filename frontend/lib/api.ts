@@ -1,0 +1,181 @@
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api";
+
+export const MEMBER_TOKEN_KEY = "thltw_member_token";
+export const ADMIN_TOKEN_KEY = "thltw_admin_token";
+
+export interface Category {
+  id: number;
+  parent_id: number | null;
+  name: string;
+  slug: string;
+  description: string | null;
+  image: string | null;
+  sort_order: number;
+  status?: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+  deleted_at?: string | null;
+  parent?: Category | null;
+  children?: Category[];
+}
+
+export interface Brand {
+  id: number;
+  name: string;
+  slug: string;
+  image: string | null;
+  description: string | null;
+  sort_order: number;
+  status?: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+  deleted_at?: string | null;
+}
+
+export interface Product {
+  id: number;
+  name: string;
+  slug: string;
+  thumb: string | null;
+  price: number;
+  sale_price: number | null;
+  description: string | null;
+  content: string | null;
+  qty: number;
+  featured: boolean;
+  category?: Category | null;
+  brand?: Brand | null;
+}
+
+export interface Member {
+  id: number;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  address: string | null;
+  avatar: string | null;
+  status: number;
+  created_at: string | null;
+}
+
+export interface Admin {
+  id: number;
+  username: string;
+  full_name: string;
+  email: string | null;
+  role: "admin" | "editor" | "sale" | string;
+  status: number;
+  last_login: string | null;
+  created_at: string | null;
+}
+
+export interface PaginationMeta {
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+}
+
+export class ApiError extends Error {
+  status: number;
+  errors?: Record<string, string[]>;
+
+  constructor(
+    message: string,
+    status: number,
+    errors?: Record<string, string[]>
+  ) {
+    super(message);
+    this.status = status;
+    this.errors = errors;
+  }
+}
+
+export function getStoredToken(type: "member" | "admin"): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(
+    type === "member" ? MEMBER_TOKEN_KEY : ADMIN_TOKEN_KEY
+  );
+}
+
+export function setStoredToken(type: "member" | "admin", token: string | null) {
+  if (typeof window === "undefined") return;
+  const key = type === "member" ? MEMBER_TOKEN_KEY : ADMIN_TOKEN_KEY;
+  if (token) {
+    localStorage.setItem(key, token);
+  } else {
+    localStorage.removeItem(key);
+  }
+  window.dispatchEvent(new Event("thltw-auth-changed"));
+}
+
+export async function apiFetch<T = unknown>(
+  path: string,
+  options: {
+    method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+    body?: Record<string, unknown>;
+    auth?: "member" | "admin" | "none";
+    token?: string | null;
+  } = {}
+): Promise<T> {
+  const { method = "GET", body, auth = "none", token } = options;
+
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+  };
+
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const resolvedToken =
+    token !== undefined
+      ? token
+      : auth !== "none"
+      ? getStoredToken(auth)
+      : null;
+
+  if (resolvedToken) {
+    headers["Authorization"] = `Bearer ${resolvedToken}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    cache: "no-store",
+  });
+
+  let payload: Record<string, unknown> = {};
+  try {
+    payload = (await response.json()) as Record<string, unknown>;
+  } catch {
+    payload = {};
+  }
+
+  if (!response.ok) {
+    const message =
+      (typeof payload.message === "string" && payload.message) ||
+      `Lỗi máy chủ (HTTP ${response.status})`;
+    const errors = payload.errors as Record<string, string[]> | undefined;
+    throw new ApiError(message, response.status, errors);
+  }
+
+  return payload as T;
+}
+
+export function formatVnd(amount: number | null | undefined): string {
+  if (amount === null || amount === undefined) return "Liên hệ";
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function formatCountdown(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}

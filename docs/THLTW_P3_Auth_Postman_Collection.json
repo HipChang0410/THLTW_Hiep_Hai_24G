@@ -2,7 +2,7 @@
   "info": {
     "name": "THLTW API - Phần 3 (Xác thực Sanctum & OTP)",
     "_postman_id": "d2a8c0f1-3333-4444-5555-666677778888",
-    "description": "Bộ sưu tập kiểm thử đầy đủ 11 API Phần 3 theo tài liệu BaiGiang_API_Laravel_THLTW_P3_AUTH.docx: Thành viên, Quản trị viên, Bảo vệ CRUD và Đổi mật khẩu bằng OTP qua email.",
+    "description": "Bộ sưu tập kiểm thử đầy đủ 11 API Phần 3 theo tài liệu BaiGiang_API_Laravel_THLTW_P3_AUTH.docx: Thành viên, Quản trị viên, Bảo vệ CRUD và Đổi mật khẩu bằng OTP qua email. Tự động lưu member_token và admin_token vào Globals, Environment và Collection Variables.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "header": [
@@ -39,6 +39,7 @@
                 "exec": [
                   "const res = pm.response.json();",
                   "if (res.token) {",
+                  "    pm.globals.set('member_token', res.token);",
                   "    pm.collectionVariables.set('member_token', res.token);",
                   "    pm.environment.set('member_token', res.token);",
                   "}"
@@ -74,6 +75,7 @@
                 "exec": [
                   "const res = pm.response.json();",
                   "if (res.token) {",
+                  "    pm.globals.set('member_token', res.token);",
                   "    pm.collectionVariables.set('member_token', res.token);",
                   "    pm.environment.set('member_token', res.token);",
                   "}"
@@ -150,6 +152,7 @@
                 "exec": [
                   "const res = pm.response.json();",
                   "if (res.token) {",
+                  "    pm.globals.set('admin_token', res.token);",
                   "    pm.collectionVariables.set('admin_token', res.token);",
                   "    pm.environment.set('admin_token', res.token);",
                   "}"
@@ -178,6 +181,10 @@
         {
           "name": "GET /admin/me — Thông tin quản trị viên (200)",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
@@ -190,6 +197,10 @@
         {
           "name": "POST /admin/register — Tạo tài khoản quản trị mới (201)",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json" },
@@ -209,6 +220,10 @@
         {
           "name": "POST /admin/logout — Quản trị viên đăng xuất (200)",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
             "method": "POST",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
@@ -243,6 +258,10 @@
         {
           "name": "GET /admin/categories — Danh sách danh mục quản trị (200)",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
@@ -255,6 +274,10 @@
         {
           "name": "POST /admin/categories — Thêm danh mục (201)",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json" },
@@ -274,6 +297,10 @@
         {
           "name": "GET /admin/categories/trashed — Danh mục đã xóa mềm (200)",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
@@ -286,6 +313,10 @@
         {
           "name": "GET /admin/brands — Danh sách thương hiệu quản trị (200)",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
@@ -307,6 +338,10 @@
         {
           "name": "POST /auth/password/otp — Bước 1: Gửi mã OTP qua email (200)",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{member_token}}", "type": "string" }]
+            },
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json" },
@@ -326,6 +361,10 @@
         {
           "name": "PUT /auth/password — Bước 2: Xác nhận OTP & đặt mật khẩu mới (200)",
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{member_token}}", "type": "string" }]
+            },
             "method": "PUT",
             "header": [
               { "key": "Accept", "value": "application/json" },
