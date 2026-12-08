@@ -14,6 +14,7 @@ import {
   notifyCartChanged,
   Order,
 } from "@/lib/api";
+import { notifyStoreSync } from "@/lib/sync";
 
 const SAMPLE_COUPONS = [
   { code: "GIAM10", desc: "Giảm 10% (đơn từ 1.000.000đ)" },
@@ -179,6 +180,7 @@ export default function CartPage() {
         },
       });
       notifyCartChanged();
+      notifyStoreSync("orders", "storefront");
       showToast(
         "success",
         `${res.message || "Đặt hàng thành công"} (${res.data.order_code})`

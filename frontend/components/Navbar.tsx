@@ -169,16 +169,20 @@ export default function Navbar() {
             >
               Tài khoản & OTP
             </Link>
-            <Link
+            <a
               href={admin ? "/admin" : "/admin/login"}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition ${
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition inline-flex items-center gap-1.5 ${
                 isActive("/admin")
                   ? "bg-indigo-50 text-indigo-700"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  : "text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100 border border-indigo-200/70"
               }`}
+              title="Mở trang Quản trị Admin ở tab mới"
             >
-              Quản trị {admin ? `(${admin.username})` : ""}
-            </Link>
+              <span>Quản trị {admin ? `(${admin.username})` : ""}</span>
+              <span className="text-xs opacity-75">↗</span>
+            </a>
           </nav>
         </div>
 

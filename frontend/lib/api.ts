@@ -35,6 +35,8 @@ export interface Brand {
 
 export interface Product {
   id: number;
+  category_id?: number;
+  brand_id?: number | null;
   name: string;
   slug: string;
   thumb: string | null;
@@ -43,9 +45,47 @@ export interface Product {
   description: string | null;
   content: string | null;
   qty: number;
+  status?: number;
   featured: boolean;
   category?: Category | null;
   brand?: Brand | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface Coupon {
+  id: number;
+  code: string;
+  discount_type: "percent" | "fixed";
+  discount_value: number | string;
+  min_order_amount: number | string;
+  usage_limit: number | null;
+  used_count: number;
+  expires_at: string | null;
+  status: number;
+  created_at?: string | null;
+}
+
+export interface AdminOverview {
+  products: {
+    total: number;
+    active: number;
+    hidden: number;
+    featured: number;
+    low_stock: number;
+  };
+  categories: { total: number; active: number };
+  brands: { total: number; active: number };
+  coupons: { total: number; active: number };
+  orders: {
+    total: number;
+    pending: number;
+    completed: number;
+    revenue: number;
+  };
+  members: { total: number };
+  recent_orders: Order[];
+  synced_at: string;
 }
 
 export interface Member {
@@ -127,6 +167,16 @@ export interface Order {
   status: string;
   created_at: string | null;
   items?: OrderItem[];
+  member?: {
+    id: number;
+    full_name: string;
+    email: string;
+    phone: string | null;
+  } | null;
+  coupon?: {
+    id: number;
+    code: string;
+  } | null;
 }
 
 export function notifyCartChanged() {

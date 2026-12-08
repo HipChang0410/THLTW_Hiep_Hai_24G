@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch, formatVnd, getStoredToken, Order } from "@/lib/api";
+import { subscribeStoreSync } from "@/lib/sync";
 
 const STATUS_META: Record<string, { label: string; cls: string }> = {
   pending: {
@@ -53,6 +54,13 @@ export default function MemberOrdersPage() {
 
   useEffect(() => {
     loadOrders();
+    const unsub = subscribeStoreSync(() => loadOrders());
+    const onFocus = () => loadOrders();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      unsub();
+      window.removeEventListener("focus", onFocus);
+    };
   }, [loadOrders]);
 
   if (loading) {

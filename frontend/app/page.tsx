@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ApiError,
   apiFetch,
@@ -14,6 +14,7 @@ import {
   PaginationMeta,
   Product,
 } from "@/lib/api";
+import { subscribeStoreSync } from "@/lib/sync";
 
 function getDiscountPercent(price: number, salePrice: number | null): number {
   if (!salePrice || salePrice >= price || price <= 0) return 0;
@@ -21,6 +22,29 @@ function getDiscountPercent(price: number, salePrice: number | null): number {
 }
 
 function ProductArtwork({ product }: { product: Product }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const hasValidUrl =
+    Boolean(product.thumb) &&
+    /^https?:\/\//i.test(product.thumb || "") &&
+    !imgFailed;
+
+  if (hasValidUrl && product.thumb) {
+    return (
+      <div className="relative h-44 w-full rounded-xl bg-slate-100 overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={product.thumb}
+          alt={product.name}
+          onError={() => setImgFailed(true)}
+          className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+        />
+        <span className="absolute bottom-2 left-2 text-[11px] font-medium bg-black/55 text-white px-2.5 py-0.5 rounded-full backdrop-blur-sm">
+          {product.brand?.name || "Chính hãng"}
+        </span>
+      </div>
+    );
+  }
+
   const catSlug = product.category?.slug || "";
   const isLaptop = catSlug.includes("laptop") || catSlug.includes("macbook");
   const isAudio =
@@ -97,33 +121,47 @@ export default function HomePage() {
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
   const [detailQty, setDetailQty] = useState(1);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const [syncVersion, setSyncVersion] = useState(0);
+  const [syncBanner, setSyncBanner] = useState<string | null>(null);
+
+  const loadCatalogMeta = useCallback(async () => {
+    try {
+      const [catRes, brandRes, featRes] = await Promise.all([
+        apiFetch<{ data: Category[] }>("/categories"),
+        apiFetch<{ data: Brand[] }>("/brands"),
+        apiFetch<{ data: Product[] }>("/products/featured"),
+      ]);
+      setCategories(catRes.data || []);
+      setBrands(brandRes.data || []);
+      setFeatured(featRes.data || []);
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Không thể kết nối tới API Laravel (http://127.0.0.1:8000)."
+      );
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    async function loadInitial() {
-      try {
-        const [catRes, brandRes, featRes] = await Promise.all([
-          apiFetch<{ data: Category[] }>("/categories"),
-          apiFetch<{ data: Brand[] }>("/brands"),
-          apiFetch<{ data: Product[] }>("/products/featured"),
-        ]);
-        if (!active) return;
-        setCategories(catRes.data || []);
-        setBrands(brandRes.data || []);
-        setFeatured(featRes.data || []);
-      } catch (e) {
-        if (active) {
-          setError(
-            e instanceof Error
-              ? e.message
-              : "Không thể kết nối tới API Laravel (http://127.0.0.1:8000)."
-          );
-        }
+    loadCatalogMeta();
+  }, [loadCatalogMeta, syncVersion]);
+
+  useEffect(() => {
+    const unsub = subscribeStoreSync((evt) => {
+      if (evt.source === "admin") {
+        setSyncVersion((v) => v + 1);
+        setSyncBanner("Đã đồng bộ dữ liệu mới nhất từ trang Quản trị Admin!");
+        setTimeout(() => setSyncBanner(null), 4000);
       }
-    }
-    loadInitial();
+    });
+    const onFocus = () => {
+      setSyncVersion((v) => v + 1);
+    };
+    window.addEventListener("focus", onFocus);
     return () => {
-      active = false;
+      unsub();
+      window.removeEventListener("focus", onFocus);
     };
   }, []);
 
@@ -133,8 +171,23 @@ export default function HomePage() {
       setLoading(true);
       setError(null);
       try {
+        const params = new URLSearchParams({
+          page: String(page),
+          per_page: "12",
+          sort: "latest",
+        });
+        if (selectedCategorySlug !== "all") {
+          params.set("category", selectedCategorySlug);
+        }
+        if (selectedBrandSlug !== "all") {
+          params.set("brand", selectedBrandSlug);
+        }
+        if (search.trim()) {
+          params.set("keyword", search.trim());
+        }
+
         const res = await apiFetch<{ data: Product[]; meta: PaginationMeta }>(
-          `/products?page=${page}&per_page=12`
+          `/products?${params.toString()}`
         );
         if (!active) return;
         setProducts(res.data || []);
@@ -155,7 +208,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [page]);
+  }, [page, selectedCategorySlug, selectedBrandSlug, search, syncVersion]);
 
   const flatCategories = useMemo(() => {
     const list: { slug: string; name: string; isChild?: boolean }[] = [];
@@ -168,27 +221,7 @@ export default function HomePage() {
     return list;
   }, [categories]);
 
-  const filteredProducts = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return products.filter((p) => {
-      if (selectedCategorySlug !== "all") {
-        const root = categories.find((c) => c.slug === selectedCategorySlug);
-        const allowedSlugs = root
-          ? [root.slug, ...(root.children || []).map((ch) => ch.slug)]
-          : [selectedCategorySlug];
-        if (!p.category || !allowedSlugs.includes(p.category.slug)) {
-          return false;
-        }
-      }
-      if (selectedBrandSlug !== "all" && p.brand?.slug !== selectedBrandSlug) {
-        return false;
-      }
-      if (q && !p.name.toLowerCase().includes(q)) {
-        return false;
-      }
-      return true;
-    });
-  }, [products, categories, selectedCategorySlug, selectedBrandSlug, search]);
+  const filteredProducts = products;
 
   async function openProductDetail(slug: string) {
     setLoadingDetail(true);
@@ -265,15 +298,25 @@ export default function HomePage() {
             >
               Đổi mật khẩu OTP
             </Link>
-            <Link
+            <a
               href="/admin"
-              className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition inline-flex items-center gap-1.5"
             >
-              Vào trang Quản trị
-            </Link>
+              <span>Vào trang Quản trị</span>
+              <span>↗</span>
+            </a>
           </div>
         </div>
       </section>
+
+      {syncBanner && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span>{syncBanner}</span>
+        </div>
+      )}
 
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -381,8 +424,11 @@ export default function HomePage() {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm tên sản phẩm trên trang..."
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Tìm tên sản phẩm toàn cửa hàng..."
               className="w-full md:w-72 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -393,7 +439,10 @@ export default function HomePage() {
               Danh mục:
             </span>
             <button
-              onClick={() => setSelectedCategorySlug("all")}
+              onClick={() => {
+                setSelectedCategorySlug("all");
+                setPage(1);
+              }}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
                 selectedCategorySlug === "all"
                   ? "bg-blue-600 text-white"
@@ -405,7 +454,10 @@ export default function HomePage() {
             {flatCategories.map((c) => (
               <button
                 key={c.slug}
-                onClick={() => setSelectedCategorySlug(c.slug)}
+                onClick={() => {
+                  setSelectedCategorySlug(c.slug);
+                  setPage(1);
+                }}
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
                   selectedCategorySlug === c.slug
                     ? "bg-blue-600 text-white"
@@ -425,7 +477,10 @@ export default function HomePage() {
               Thương hiệu:
             </span>
             <button
-              onClick={() => setSelectedBrandSlug("all")}
+              onClick={() => {
+                setSelectedBrandSlug("all");
+                setPage(1);
+              }}
               className={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
                 selectedBrandSlug === "all"
                   ? "bg-slate-900 text-white"
@@ -437,7 +492,10 @@ export default function HomePage() {
             {brands.map((b) => (
               <button
                 key={b.id}
-                onClick={() => setSelectedBrandSlug(b.slug)}
+                onClick={() => {
+                  setSelectedBrandSlug(b.slug);
+                  setPage(1);
+                }}
                 className={`px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
                   selectedBrandSlug === b.slug
                     ? "bg-slate-900 text-white"

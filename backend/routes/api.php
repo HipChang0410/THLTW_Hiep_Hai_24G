@@ -3,6 +3,11 @@
 use App\Http\Controllers\Api\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\CouponController as AdminCouponController;
+use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Api\Admin\MemberController as AdminMemberController;
+use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
@@ -77,6 +82,27 @@ Route::prefix('admin')->group(function () {
         Route::post('/logout', [AdminAuthController::class, 'logout']);
         Route::get('/me', [AdminAuthController::class, 'me']);
         Route::post('/register', [AdminAuthController::class, 'register']);
+
+        // Tổng quan đồng bộ
+        Route::get('/overview', [AdminDashboardController::class, 'overview']);
+
+        // Sản phẩm (Đồng bộ trực tiếp với trang chủ)
+        Route::patch('/products/{product}/toggle', [AdminProductController::class, 'toggle'])
+            ->whereNumber('product');
+        Route::apiResource('products', AdminProductController::class);
+
+        // Đơn hàng
+        Route::get('/orders', [AdminOrderController::class, 'index']);
+        Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])
+            ->whereNumber('order');
+
+        // Mã giảm giá
+        Route::apiResource('coupons', AdminCouponController::class)->except(['show']);
+
+        // Thành viên
+        Route::get('/members', [AdminMemberController::class, 'index']);
+        Route::patch('/members/{member}/status', [AdminMemberController::class, 'toggleStatus'])
+            ->whereNumber('member');
 
         // Danh mục (Phần 2): route cố định /trashed khai báo TRƯỚC apiResource
         Route::get('/categories/trashed', [AdminCategoryController::class, 'trashed']);

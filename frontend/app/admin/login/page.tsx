@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { Admin, ApiError, apiFetch, setStoredToken } from "@/lib/api";
@@ -41,17 +40,20 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-12">
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-7 space-y-6">
-        <div className="space-y-1.5 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 font-bold text-xl">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-white rounded-3xl shadow-2xl border border-slate-200/80 p-8 space-y-6">
+        <div className="space-y-2 text-center">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white font-bold text-2xl shadow-md">
             🛡️
+          </div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+            THLTW ADMIN PORTAL
           </div>
           <h1 className="text-2xl font-bold text-slate-900">
             Đăng nhập Quản trị viên
           </h1>
           <p className="text-sm text-slate-500">
-            API: <code className="bg-slate-100 px-1.5 py-0.5 rounded text-xs">POST /api/admin/login</code> (dùng <code>username</code>)
+            Cổng quản trị độc lập · Đồng bộ trực tiếp với Cửa hàng
           </p>
         </div>
 
@@ -112,14 +114,17 @@ export default function AdminLoginPage() {
             disabled={loading}
             className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm disabled:opacity-50 transition cursor-pointer"
           >
-            {loading ? "Đang xác thực..." : "Đăng nhập Quản trị"}
+            {loading ? "Đang xác thực..." : "Vào Cổng Quản trị"}
           </button>
         </form>
 
-        <div className="pt-2 border-t border-slate-100 text-center text-xs text-slate-500">
-          <Link href="/" className="hover:underline">
-            ← Quay lại trang cửa hàng
-          </Link>
+        <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <a href="/" className="hover:text-indigo-600 font-medium">
+            ← Về Trang chủ Cửa hàng
+          </a>
+          <span className="font-mono text-[11px] text-slate-400">
+            /api/admin/login
+          </span>
         </div>
       </div>
     </div>

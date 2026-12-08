@@ -16,6 +16,8 @@ class ProductResource extends JsonResource
     {
         return [
             'id'          => $this->id,
+            'category_id' => $this->category_id,
+            'brand_id'    => $this->brand_id,
             'name'        => $this->name,
             'slug'        => $this->slug,
             'thumb'       => $this->thumb,
@@ -24,9 +26,12 @@ class ProductResource extends JsonResource
             'description' => $this->description,
             'content'     => $this->content,
             'qty'         => $this->qty,
+            'status'      => (int) $this->status,
             'featured'    => (bool) $this->featured,
             'category'    => new CategoryResource($this->whenLoaded('category')),
             'brand'       => new BrandResource($this->whenLoaded('brand')),
+            'created_at'  => $this->created_at?->toDateTimeString(),
+            'updated_at'  => $this->updated_at?->toDateTimeString(),
         ];
     }
 }
