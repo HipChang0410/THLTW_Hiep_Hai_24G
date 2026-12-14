@@ -31,26 +31,26 @@ export default function ProductCard({
 
   if (layout === "list") {
     return (
-      <div className="group bg-white rounded-2xl border border-slate-200/90 p-4 hover:border-blue-300 hover:shadow-md transition flex flex-col sm:flex-row gap-5">
+      <div className="group bg-white rounded-3xl border border-zinc-200/80 p-4 hover:border-zinc-400 hover:shadow-[0_18px_40px_-15px_rgba(17,17,20,0.12)] transition duration-300 flex flex-col sm:flex-row gap-5">
         <Link
           href={`/products/${product.slug}`}
-          className="relative sm:w-52 shrink-0 block"
+          className="relative sm:w-56 shrink-0 block"
         >
           <ProductArtwork
             name={product.name}
             thumb={product.thumb}
             categorySlug={product.category?.slug}
             brandName={product.brand?.name}
-            className="h-44 sm:h-full"
+            className="h-48 sm:h-full"
           />
           {discount > 0 && (
-            <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-bold shadow">
+            <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-sm">
               -{discount}%
             </span>
           )}
           {product.featured && (
-            <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-amber-400 text-slate-900 text-[11px] font-bold">
-              Nổi bật
+            <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[11px] font-extrabold">
+              ★ HOT
             </span>
           )}
         </Link>
@@ -59,19 +59,19 @@ export default function ProductCard({
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {product.category?.name && (
-                <span className="text-blue-600 font-semibold">
+                <span className="text-rose-600 font-bold uppercase tracking-wider text-[11px]">
                   {product.category.name}
                 </span>
               )}
               {product.brand?.name && (
                 <>
-                  <span className="text-slate-300">•</span>
-                  <span className="text-slate-500 font-medium">
+                  <span className="text-zinc-300">•</span>
+                  <span className="text-zinc-500 font-semibold">
                     {product.brand.name}
                   </span>
                 </>
               )}
-              <span className="ml-auto text-xs font-medium">
+              <span className="ml-auto text-xs font-semibold">
                 {outOfStock ? (
                   <span className="text-rose-600">Hết hàng</span>
                 ) : lowStock ? (
@@ -84,29 +84,29 @@ export default function ProductCard({
 
             <Link
               href={`/products/${product.slug}`}
-              className="block mt-1.5 text-lg font-bold text-slate-900 group-hover:text-blue-700 transition"
+              className="block mt-1.5 text-lg font-extrabold text-zinc-950 group-hover:text-rose-600 transition tracking-tight"
             >
               {product.name}
             </Link>
 
             {product.description && (
-              <p className="text-sm text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">
+              <p className="text-sm text-zinc-500 mt-1.5 line-clamp-2 leading-relaxed">
                 {product.description}
               </p>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-zinc-100">
             <div>
-              <div className="text-xl font-bold text-rose-600">
+              <div className="text-xl font-black text-rose-600 tabular-nums">
                 {formatVnd(effectivePrice)}
               </div>
               {discount > 0 && (
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="text-slate-400 line-through">
+                  <span className="text-zinc-400 line-through tabular-nums">
                     {formatVnd(product.price)}
                   </span>
-                  <span className="text-emerald-600 font-semibold">
+                  <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full">
                     Tiết kiệm {formatVnd(product.price - effectivePrice)}
                   </span>
                 </div>
@@ -118,7 +118,7 @@ export default function ProductCard({
                 <button
                   type="button"
                   onClick={() => onQuickView(product)}
-                  className="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer"
+                  className="px-4 py-2 rounded-full border border-zinc-200 text-zinc-700 hover:border-zinc-900 text-xs font-bold transition cursor-pointer"
                 >
                   Xem nhanh
                 </button>
@@ -127,7 +127,7 @@ export default function ProductCard({
                 type="button"
                 disabled={outOfStock || adding}
                 onClick={() => onAddToCart(product)}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
+                className="px-5 py-2 rounded-full bg-zinc-950 hover:bg-rose-600 text-white text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
               >
                 {outOfStock
                   ? "Hết hàng"
@@ -143,7 +143,7 @@ export default function ProductCard({
   }
 
   return (
-    <div className="group bg-white rounded-2xl border border-slate-200/90 p-3.5 hover:border-blue-300 hover:shadow-lg hover:-translate-y-0.5 transition duration-200 flex flex-col">
+    <div className="group bg-white rounded-3xl border border-zinc-200/80 p-3.5 hover:border-zinc-400 hover:-translate-y-1 hover:shadow-[0_18px_40px_-15px_rgba(17,17,20,0.12)] transition duration-300 flex flex-col">
       <div className="relative">
         <Link href={`/products/${product.slug}`} className="block">
           <ProductArtwork
@@ -155,109 +155,100 @@ export default function ProductCard({
         </Link>
 
         {discount > 0 && (
-          <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-bold shadow">
+          <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold shadow-sm">
             -{discount}%
           </span>
         )}
         {product.featured && (
-          <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-amber-400 text-slate-900 text-[11px] font-bold shadow-xs">
-            ★ Nổi bật
+          <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 text-[10px] font-extrabold shadow-xs tracking-wide">
+            ★ NỔI BẬT
           </span>
         )}
+        {onQuickView && !outOfStock && (
+          <button
+            type="button"
+            onClick={() => onQuickView(product)}
+            title="Xem nhanh sản phẩm"
+            className="absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 px-3 py-1 rounded-full bg-white/95 hover:bg-zinc-950 hover:text-white text-zinc-900 text-[11px] font-bold shadow-md backdrop-blur transition duration-200 cursor-pointer"
+          >
+            Xem nhanh
+          </button>
+        )}
         {outOfStock && (
-          <div className="absolute inset-0 rounded-2xl bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center">
-            <span className="px-3 py-1 rounded-full bg-white text-slate-900 text-xs font-bold shadow">
+          <div className="absolute inset-0 rounded-2xl bg-zinc-950/55 backdrop-blur-[1px] flex items-center justify-center">
+            <span className="px-3.5 py-1 rounded-full bg-white text-zinc-950 text-xs font-extrabold shadow">
               Tạm hết hàng
             </span>
           </div>
         )}
       </div>
 
-      <div className="pt-3.5 flex-1 flex flex-col justify-between gap-2.5">
+      <div className="pt-3.5 px-0.5 flex-1 flex flex-col justify-between gap-3">
         <div>
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="text-blue-600 font-semibold truncate">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="text-rose-600 font-bold uppercase tracking-wider truncate">
               {product.category?.name || "Công nghệ"}
             </span>
             <span
-              className={`shrink-0 font-medium ${
+              className={`shrink-0 font-semibold ${
                 outOfStock
                   ? "text-rose-500"
                   : lowStock
                   ? "text-amber-600"
-                  : "text-slate-400"
+                  : "text-zinc-400"
               }`}
             >
-              {outOfStock ? "Hết hàng" : `Kho: ${product.qty}`}
+              {outOfStock ? "Hết hàng" : `Còn ${product.qty}`}
             </span>
           </div>
 
           <Link
             href={`/products/${product.slug}`}
-            className="block font-bold text-slate-900 group-hover:text-blue-700 line-clamp-2 mt-1 leading-snug transition"
+            className="block font-extrabold text-zinc-950 group-hover:text-rose-600 line-clamp-2 mt-1 leading-snug text-[15px] tracking-tight transition"
           >
             {product.name}
           </Link>
 
           {product.description && (
-            <p className="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">
+            <p className="text-xs text-zinc-500 line-clamp-2 mt-1 leading-relaxed">
               {product.description}
             </p>
           )}
         </div>
 
-        <div className="pt-2.5 border-t border-slate-100 space-y-2.5">
+        <div className="pt-3 border-t border-zinc-100 space-y-2.5">
           <div className="flex items-baseline justify-between gap-2">
             <div>
-              <div className="text-base font-extrabold text-rose-600">
+              <div className="text-lg font-black text-rose-600 tabular-nums leading-tight">
                 {formatVnd(effectivePrice)}
               </div>
               {discount > 0 ? (
-                <div className="text-xs text-slate-400 line-through">
+                <div className="text-xs text-zinc-400 line-through tabular-nums">
                   {formatVnd(product.price)}
                 </div>
               ) : (
-                <div className="text-[11px] text-emerald-600 font-medium">
-                  Chính hãng VN/A
+                <div className="text-[11px] text-emerald-700 font-semibold">
+                  Chính hãng VN/A · Trả góp 0%
                 </div>
               )}
             </div>
-            {onQuickView && (
-              <button
-                type="button"
-                onClick={() => onQuickView(product)}
-                title="Xem nhanh sản phẩm"
-                className="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50/60 transition cursor-pointer"
-              >
-                <svg
-                  className="w-4 h-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-              </button>
-            )}
+            <div className="flex items-center gap-0.5 text-[11px] font-bold text-amber-500 shrink-0">
+              <span>★</span>
+              <span className="text-zinc-600">4.9</span>
+            </div>
           </div>
 
           <button
             type="button"
             disabled={outOfStock || adding}
             onClick={() => onAddToCart(product)}
-            className="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed transition cursor-pointer flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 px-3 rounded-full bg-zinc-950 hover:bg-rose-600 text-white text-xs font-bold shadow-xs disabled:bg-zinc-200 disabled:text-zinc-500 disabled:cursor-not-allowed transition cursor-pointer flex items-center justify-center gap-1.5"
           >
-            {outOfStock ? (
-              "Tạm hết hàng"
-            ) : adding ? (
-              "Đang thêm..."
-            ) : (
-              <>
-                <span>+ Thêm vào giỏ</span>
-              </>
-            )}
+            {outOfStock
+              ? "Tạm hết hàng"
+              : adding
+              ? "Đang thêm..."
+              : "+ Thêm vào giỏ hàng"}
           </button>
         </div>
       </div>

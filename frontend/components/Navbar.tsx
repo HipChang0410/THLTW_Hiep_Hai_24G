@@ -120,29 +120,33 @@ export default function Navbar() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-      {/* Top Utility Bar */}
-      <div className="bg-slate-900 text-slate-200 text-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 truncate">
-            <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-zinc-200/80 shadow-[0_4px_24px_-12px_rgba(17,17,20,0.08)]">
+      {/* Obsidian Top Announcement Strip */}
+      <div className="bg-zinc-950 text-zinc-300 text-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 truncate">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
               Miễn phí vận chuyển đơn từ 500.000₫
             </span>
-            <span className="hidden sm:inline text-slate-400">•</span>
-            <span className="hidden sm:inline text-slate-300">
-              Bảo hành chính hãng 12 tháng · Đổi mới 30 ngày
+            <span className="hidden md:inline text-zinc-600">|</span>
+            <span className="hidden md:inline text-zinc-400">
+              Thu cũ đổi mới · Bảo hành chính hãng 12 tháng · 1 đổi 1 trong 30
+              ngày
             </span>
           </div>
           <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden sm:inline text-slate-400">
-              Hotline: <strong className="text-white">{settings.hotline}</strong>
+            <span className="hidden sm:inline text-zinc-400">
+              Hotline:{" "}
+              <strong className="text-white tracking-wide">
+                {settings.hotline}
+              </strong>
             </span>
             <a
               href="/admin"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-brand text-indigo-200 hover:text-white font-semibold transition inline-flex items-center gap-1"
+              className="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-rose-600 text-zinc-200 hover:text-white font-semibold transition inline-flex items-center gap-1"
             >
               <span>Quản trị</span>
               <span className="text-[10px]">↗</span>
@@ -151,24 +155,25 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Main Header Row */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Brand */}
+      {/* Main Navigation Row */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-4">
+        {/* Distinctive Flagship Brand Mark */}
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-          <span className="w-9 h-9 rounded-xl bg-brand text-white font-extrabold flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+          <span className="w-10 h-10 rounded-2xl bg-zinc-950 text-white font-black text-lg flex items-center justify-center shadow-sm group-hover:bg-rose-600 transition relative">
             T
+            <span className="w-2 h-2 rounded-full bg-rose-500 group-hover:bg-amber-300 absolute -top-0.5 -right-0.5 ring-2 ring-white" />
           </span>
           <div className="leading-tight">
-            <div className="font-extrabold text-slate-900 tracking-tight text-base">
-              {settings.site_name}
+            <div className="font-black text-zinc-950 tracking-[-0.03em] text-lg flex items-center gap-1">
+              <span>{settings.site_name}</span>
             </div>
-            <div className="text-[11px] text-slate-500 font-medium">
-              Công nghệ chính hãng
+            <div className="text-[11px] text-zinc-500 font-medium tracking-wide">
+              FLAGSHIP TECH STORE
             </div>
           </div>
         </Link>
 
-        {/* Global Search Bar (Desktop) */}
+        {/* Pill Search Bar */}
         <form
           onSubmit={handleSearchSubmit}
           className="hidden lg:flex flex-1 max-w-md relative"
@@ -178,13 +183,13 @@ export default function Navbar() {
             name="q"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Tìm iPhone, MacBook, Samsung, phụ kiện..."
-            className="w-full pl-4 pr-11 py-2 rounded-xl bg-slate-100 border border-transparent focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/20 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition"
+            placeholder="Tìm iPhone 16 Pro, MacBook M3, Sony XM5..."
+            className="w-full pl-4 pr-12 py-2.5 rounded-full bg-zinc-100/90 border border-zinc-200/70 focus:bg-white focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition"
           />
           <button
             type="submit"
             aria-label="Tìm kiếm"
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-brand hover:opacity-90 text-white flex items-center justify-center transition cursor-pointer"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-zinc-950 hover:bg-rose-600 text-white flex items-center justify-center transition cursor-pointer"
           >
             <svg
               className="w-4 h-4"
@@ -199,32 +204,35 @@ export default function Navbar() {
           </button>
         </form>
 
-        {/* Main Navigation (Desktop) */}
+        {/* Desktop Nav Links */}
         <nav className="hidden md:flex items-center gap-1">
-          {headerMenus.map((m) => (
-            <Link
-              key={m.id}
-              href={m.link}
-              className={`px-3 py-2 rounded-xl text-sm font-semibold transition ${
-                isActive(m.link) ||
-                (m.link === "/products" && isActive("/shop"))
-                  ? "bg-blue-50 text-brand"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
-            >
-              {m.name}
-            </Link>
-          ))}
+          {headerMenus.map((m) => {
+            const active =
+              isActive(m.link) || (m.link === "/products" && isActive("/shop"));
+            return (
+              <Link
+                key={m.id}
+                href={m.link}
+                className={`px-3.5 py-2 rounded-full text-sm font-semibold transition ${
+                  active
+                    ? "bg-zinc-950 text-white shadow-xs"
+                    : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100"
+                }`}
+              >
+                {m.name}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Actions */}
+        {/* Right Actions */}
         <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/cart"
-            className={`relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-sm font-semibold transition ${
+            className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-sm font-semibold transition ${
               isActive("/cart") || isActive("/checkout")
-                ? "border-blue-300 bg-blue-50 text-brand"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "border-rose-300 bg-rose-50 text-rose-700"
+                : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-900"
             }`}
           >
             <svg
@@ -234,13 +242,13 @@ export default function Navbar() {
               stroke="currentColor"
               strokeWidth="2"
             >
-              <circle cx="9" cy="20" r="1.5" />
-              <circle cx="17" cy="20" r="1.5" />
-              <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L21 8H6" />
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
             </svg>
             <span className="hidden sm:inline">Giỏ hàng</span>
             {cartQty > 0 && (
-              <span className="px-1.5 py-0.5 min-w-5 text-center text-[11px] font-bold rounded-full bg-accent text-white leading-none">
+              <span className="px-1.5 py-0.5 min-w-5 text-center text-[11px] font-bold rounded-full bg-rose-600 text-white leading-none">
                 {cartQty}
               </span>
             )}
@@ -252,21 +260,19 @@ export default function Navbar() {
                 href="/account"
                 className={`flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border text-sm font-semibold transition ${
                   isActive("/account")
-                    ? "bg-blue-50 border-blue-200 text-brand"
-                    : "bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100"
+                    ? "bg-rose-50 border-rose-200 text-rose-700"
+                    : "bg-zinc-50 border-zinc-200 text-zinc-800 hover:border-zinc-400"
                 }`}
               >
-                <span className="w-7 h-7 rounded-full bg-brand text-white text-xs font-bold flex items-center justify-center">
+                <span className="w-7 h-7 rounded-full bg-zinc-950 text-white text-xs font-bold flex items-center justify-center">
                   {member.full_name.charAt(0).toUpperCase()}
                 </span>
-                <span className="max-w-[100px] truncate">
-                  {member.full_name}
-                </span>
+                <span className="max-w-[96px] truncate">{member.full_name}</span>
               </Link>
               <button
                 type="button"
                 onClick={handleMemberLogout}
-                className="px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition cursor-pointer"
+                className="px-3 py-2 rounded-full text-xs font-semibold text-zinc-500 hover:text-rose-600 hover:bg-rose-50 border border-zinc-200 transition cursor-pointer"
               >
                 Thoát
               </button>
@@ -275,11 +281,14 @@ export default function Navbar() {
             <div className="hidden sm:flex items-center gap-1.5">
               <Link
                 href="/login"
-                className="px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+                className="px-3.5 py-2 rounded-full text-sm font-semibold text-zinc-700 hover:bg-zinc-100 transition"
               >
                 Đăng nhập
               </Link>
-              <Link href="/register" className="btn py-2 px-3.5">
+              <Link
+                href="/register"
+                className="px-4 py-2 rounded-full text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition"
+              >
                 Đăng ký
               </Link>
             </div>
@@ -290,7 +299,7 @@ export default function Navbar() {
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Mở menu"
-            className="md:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="md:hidden p-2 rounded-full border border-zinc-200 text-zinc-700 hover:bg-zinc-100 cursor-pointer"
           >
             <svg
               className="w-5 h-5"
@@ -309,13 +318,13 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Thanh danh mục */}
-      <div className="border-t border-slate-100 bg-slate-50/90">
-        <ul className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-5 overflow-x-auto py-2 text-xs sm:text-sm whitespace-nowrap">
+      {/* Category Rail */}
+      <div className="border-t border-zinc-100 bg-[#faf9f7]/90">
+        <ul className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 overflow-x-auto py-2 text-xs whitespace-nowrap">
           <li>
             <Link
               href="/products"
-              className="font-bold text-slate-800 hover:text-brand transition"
+              className="inline-flex items-center px-3 py-1 rounded-full font-bold text-zinc-900 bg-white border border-zinc-200 hover:border-zinc-900 transition"
             >
               Tất cả sản phẩm
             </Link>
@@ -324,7 +333,7 @@ export default function Navbar() {
             <li key={cat.id}>
               <Link
                 href={`/products?category=${cat.slug}`}
-                className="font-medium text-slate-600 hover:text-brand transition"
+                className="inline-flex items-center px-3 py-1 rounded-full font-semibold text-zinc-600 hover:text-zinc-950 hover:bg-white hover:shadow-2xs transition"
               >
                 {cat.name}
               </Link>
@@ -333,17 +342,19 @@ export default function Navbar() {
           <li>
             <Link
               href="/products?sale=1"
-              className="font-bold text-accent hover:underline"
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-full font-bold text-rose-600 bg-rose-50 border border-rose-200/70 hover:bg-rose-600 hover:text-white transition"
             >
-              🔥 Đang giảm giá
+              <span>🔥</span>
+              <span>Flash Sale</span>
             </Link>
           </li>
           <li className="ml-auto hidden md:block">
             <Link
               href="/account/orders"
-              className="text-xs font-semibold text-slate-500 hover:text-brand"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-950 transition"
             >
-              📦 Đơn hàng của tôi
+              <span>📦</span>
+              <span>Tra cứu đơn hàng</span>
             </Link>
           </li>
         </ul>
@@ -351,7 +362,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg">
+        <div className="md:hidden border-t border-zinc-200 bg-white px-4 py-4 space-y-3 shadow-xl">
           <form onSubmit={handleSearchSubmit} className="flex gap-2">
             <input
               type="text"
@@ -360,7 +371,7 @@ export default function Navbar() {
               placeholder="Tìm sản phẩm..."
               className="input flex-1"
             />
-            <button type="submit" className="btn">
+            <button type="submit" className="btn-dark">
               Tìm
             </button>
           </form>
@@ -370,29 +381,29 @@ export default function Navbar() {
               <Link
                 key={m.id}
                 href={m.link}
-                className="px-3 py-2.5 rounded-xl bg-slate-50 text-sm font-semibold text-slate-800"
+                className="px-3.5 py-2.5 rounded-xl bg-zinc-50 text-sm font-semibold text-zinc-800"
               >
                 {m.name}
               </Link>
             ))}
             <Link
               href="/account"
-              className="px-3 py-2.5 rounded-xl bg-slate-50 text-sm font-semibold text-slate-800"
+              className="px-3.5 py-2.5 rounded-xl bg-zinc-50 text-sm font-semibold text-zinc-800"
             >
               Tài khoản
             </Link>
             <Link
               href="/account/orders"
-              className="px-3 py-2.5 rounded-xl bg-slate-50 text-sm font-semibold text-slate-800"
+              className="px-3.5 py-2.5 rounded-xl bg-zinc-50 text-sm font-semibold text-zinc-800"
             >
-              Đơn hàng của tôi
+              Đơn hàng
             </Link>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+          <div className="pt-2 border-t border-zinc-100 flex items-center justify-between gap-2">
             {member ? (
               <>
-                <span className="text-sm font-semibold text-slate-800 truncate">
+                <span className="text-sm font-semibold text-zinc-800 truncate">
                   Xin chào, {member.full_name}
                 </span>
                 <button
