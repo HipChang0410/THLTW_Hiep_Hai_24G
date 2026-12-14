@@ -76,6 +76,30 @@ class MemberAuthController extends Controller
         return new MemberResource($request->user());
     }
 
+    // PUT /api/auth/me — Cập nhật hồ sơ thành viên
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'full_name' => ['required', 'string', 'max:150'],
+            'phone'     => ['nullable', 'string', 'max:20'],
+            'address'   => ['nullable', 'string', 'max:255'],
+        ], [
+            'full_name.required' => 'Vui lòng nhập họ và tên.',
+        ]);
+
+        $member = $request->user();
+        $member->update([
+            'full_name' => trim($data['full_name']),
+            'phone'     => isset($data['phone']) && trim((string) $data['phone']) !== '' ? trim((string) $data['phone']) : null,
+            'address'   => isset($data['address']) && trim((string) $data['address']) !== '' ? trim((string) $data['address']) : null,
+        ]);
+
+        return response()->json([
+            'message' => 'Cập nhật thông tin tài khoản thành công.',
+            'data'    => new MemberResource($member->fresh()),
+        ]);
+    }
+
     // POST /api/auth/password/otp — Bước 1: kiểm tra mật khẩu hiện tại, gửi OTP vào email
     public function sendPasswordOtp(Request $request): JsonResponse
     {

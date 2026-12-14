@@ -62,6 +62,20 @@ class CategoryController extends Controller
             ->additional(['message' => 'Cập nhật danh mục thành công.']);
     }
 
+    // PATCH /api/admin/categories/{category}/toggle
+    public function toggle(Category $category): CategoryResource
+    {
+        $category->status = $category->status ? 0 : 1;
+        $category->save();
+
+        return (new CategoryResource($category->load('parent')))
+            ->additional([
+                'message' => $category->status
+                    ? "Đã bật hiển thị danh mục '{$category->name}'."
+                    : "Đã ẩn danh mục '{$category->name}'.",
+            ]);
+    }
+
     // DELETE /api/admin/categories/{category} - xóa mềm
     public function destroy(Category $category): JsonResponse
     {

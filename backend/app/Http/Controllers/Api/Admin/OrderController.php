@@ -36,6 +36,17 @@ class OrderController extends Controller
         ]);
     }
 
+    // GET /api/admin/orders/{order}
+    public function show(Order $order): JsonResponse
+    {
+        $order->load(['member:id,full_name,email,phone,address', 'coupon:id,code', 'items']);
+
+        return response()->json([
+            'status' => true,
+            'data' => $order,
+        ]);
+    }
+
     // PATCH /api/admin/orders/{order}/status
     public function updateStatus(Request $request, Order $order): JsonResponse
     {
@@ -82,9 +93,17 @@ class OrderController extends Controller
                 $order->save();
             });
 
+            $labels = [
+                'pending' => 'Chờ xác nhận',
+                'confirmed' => 'Đã xác nhận',
+                'shipping' => 'Đang giao hàng',
+                'completed' => 'Hoàn thành',
+                'cancelled' => 'Đã hủy',
+            ];
+
             return response()->json([
                 'status' => true,
-                'message' => "Đã cập nhật trạng thái đơn {$order->order_code} sang '{$newStatus}'.",
+                'message' => "Đã cập nhật trạng thái đơn {$order->order_code} sang '" . ($labels[$newStatus] ?? $newStatus) . "'.",
                 'data' => $order->fresh()->load(['member:id,full_name,email,phone', 'coupon:id,code', 'items']),
             ]);
         } catch (\RuntimeException $e) {

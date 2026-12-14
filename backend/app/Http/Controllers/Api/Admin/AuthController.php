@@ -64,4 +64,40 @@ class AuthController extends Controller
             ->response()
             ->setStatusCode(201);
     }
+
+    // GET /api/admin/admins — danh sách tài khoản quản trị
+    public function index(): JsonResponse
+    {
+        $admins = Admin::query()->orderBy('id')->get();
+
+        return response()->json([
+            'status' => true,
+            'data'   => AdminResource::collection($admins),
+        ]);
+    }
+
+    // PATCH /api/admin/admins/{admin}/status — khóa / mở khóa tài khoản quản trị
+    public function toggleStatus(Request $request, Admin $admin): JsonResponse
+    {
+        if ($request->user()->id === $admin->id) {
+            return response()->json([
+                'message' => 'Không thể tự khóa tài khoản quản trị đang đăng nhập.',
+            ], 422);
+        }
+
+        $admin->status = $admin->status ? 0 : 1;
+        $admin->save();
+
+        if ($admin->status === 0) {
+            $admin->tokens()->delete();
+        }
+
+        return response()->json([
+            'status'  => true,
+            'message' => $admin->status
+                ? "Đã mở khóa tài khoản quản trị @{$admin->username}."
+                : "Đã khóa tài khoản quản trị @{$admin->username}.",
+            'data'    => new AdminResource($admin->fresh()),
+        ]);
+    }
 }

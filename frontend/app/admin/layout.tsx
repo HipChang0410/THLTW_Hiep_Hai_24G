@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import AdminShell from "@/components/admin/AdminShell";
 
 export const metadata: Metadata = {
-  title: "Admin Portal — Quản trị THLTW Store",
+  title: {
+    default: "Quản trị",
+    template: "%s | Admin — THLTW Store",
+  },
   description:
-    "Trang quản trị độc lập đồng bộ thời gian thực với Cửa hàng THLTW Store.",
+    "Cổng quản trị độc lập đồng bộ thời gian thực với Cửa hàng THLTW Store.",
 };
 
 export default function AdminLayout({
@@ -11,5 +15,5 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return <AdminShell>{children}</AdminShell>;
 }

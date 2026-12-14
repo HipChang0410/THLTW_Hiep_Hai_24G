@@ -6,10 +6,20 @@
 }
 
 @theme inline {
+  --color-brand: #2563eb;
+  --color-accent: #dc2626;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, -apple-system,
     sans-serif;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-gray-200);
+  }
 }
 
 body {
@@ -17,4 +27,16 @@ body {
   color: var(--foreground);
   font-family: var(--font-be-vietnam), ui-sans-serif, system-ui, -apple-system,
     sans-serif;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition cursor-pointer disabled:opacity-50;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer disabled:opacity-50;
+  }
 }

@@ -1,6 +1,8 @@
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api";
 
+export const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, "");
+
 export const MEMBER_TOKEN_KEY = "thltw_member_token";
 export const ADMIN_TOKEN_KEY = "thltw_admin_token";
 
@@ -74,16 +76,21 @@ export interface AdminOverview {
     featured: number;
     low_stock: number;
   };
-  categories: { total: number; active: number };
-  brands: { total: number; active: number };
+  categories: { total: number; active: number; trashed?: number };
+  brands: { total: number; active: number; trashed?: number };
   coupons: { total: number; active: number };
   orders: {
     total: number;
     pending: number;
+    confirmed?: number;
+    shipping?: number;
     completed: number;
+    cancelled?: number;
     revenue: number;
   };
-  members: { total: number };
+  members: { total: number; active?: number; locked?: number };
+  admins?: { total: number };
+  low_stock_products?: Product[];
   recent_orders: Order[];
   synced_at: string;
 }
@@ -121,7 +128,9 @@ export interface CartItem {
   id: number;
   product_id: number;
   product_name: string;
+  product_slug?: string;
   thumb: string | null;
+  original_price?: number;
   unit_price: number;
   quantity: number;
   stock_available: number;
@@ -178,6 +187,42 @@ export interface Order {
     code: string;
   } | null;
 }
+
+export const ORDER_STATUS_META: Record<
+  string,
+  { label: string; cls: string; dot: string; step: number }
+> = {
+  pending: {
+    label: "Chờ xác nhận",
+    cls: "bg-amber-50 text-amber-800 border-amber-200",
+    dot: "bg-amber-500",
+    step: 1,
+  },
+  confirmed: {
+    label: "Đã xác nhận",
+    cls: "bg-blue-50 text-blue-700 border-blue-200",
+    dot: "bg-blue-500",
+    step: 2,
+  },
+  shipping: {
+    label: "Đang giao hàng",
+    cls: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    dot: "bg-indigo-500",
+    step: 3,
+  },
+  completed: {
+    label: "Hoàn thành",
+    cls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    dot: "bg-emerald-500",
+    step: 4,
+  },
+  cancelled: {
+    label: "Đã hủy",
+    cls: "bg-rose-50 text-rose-700 border-rose-200",
+    dot: "bg-rose-500",
+    step: 0,
+  },
+};
 
 export function notifyCartChanged() {
   if (typeof window !== "undefined") {
@@ -273,13 +318,103 @@ export async function apiFetch<T = unknown>(
   return payload as T;
 }
 
-export function formatVnd(amount: number | null | undefined): string {
-  if (amount === null || amount === undefined) return "Liên hệ";
+export async function apiUploadImage(
+  file: File
+): Promise<{ path: string; url: string }> {
+  const token = getStoredToken("admin");
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+  };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}/admin/upload`, {
+    method: "POST",
+    headers,
+    body: formData,
+  });
+
+  let payload: Record<string, unknown> = {};
+  try {
+    payload = (await response.json()) as Record<string, unknown>;
+  } catch {
+    payload = {};
+  }
+
+  if (!response.ok) {
+    const message =
+      (typeof payload.message === "string" && payload.message) ||
+      "Không thể tải ảnh lên.";
+    throw new ApiError(
+      message,
+      response.status,
+      payload.errors as Record<string, string[]> | undefined
+    );
+  }
+
+  return payload.data as { path: string; url: string };
+}
+
+export function resolveImageUrl(path: string | null | undefined): string | null {
+  if (!path) return null;
+  const trimmed = path.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith("/uploads/") || trimmed.startsWith("uploads/")) {
+    return `${API_ORIGIN}/${trimmed.replace(/^\/+/, "")}`;
+  }
+  if (trimmed.startsWith("/storage/") || trimmed.startsWith("storage/")) {
+    return `${API_ORIGIN}/${trimmed.replace(/^\/+/, "")}`;
+  }
+  return null;
+}
+
+export function getEffectivePrice(
+  price: number,
+  salePrice: number | null | undefined
+): number {
+  if (salePrice && salePrice > 0 && salePrice < price) {
+    return salePrice;
+  }
+  return price;
+}
+
+export function getDiscountPercent(
+  price: number,
+  salePrice: number | null | undefined
+): number {
+  if (!salePrice || salePrice <= 0 || salePrice >= price || price <= 0) {
+    return 0;
+  }
+  return Math.round(((price - salePrice) / price) * 100);
+}
+
+export function formatVnd(amount: number | string | null | undefined): string {
+  if (amount === null || amount === undefined || amount === "") return "Liên hệ";
+  const num = Number(amount);
+  if (Number.isNaN(num)) return "Liên hệ";
   return new Intl.NumberFormat("vi-VN", {
     style: "currency",
     currency: "VND",
     maximumFractionDigits: 0,
-  }).format(amount);
+  }).format(num);
+}
+
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) return "—";
+  const d = new Date(value.replace(" ", "T"));
+  if (Number.isNaN(d.getTime())) return value.slice(0, 19).replace("T", " ");
+  return d.toLocaleString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 export function formatCountdown(seconds: number): string {

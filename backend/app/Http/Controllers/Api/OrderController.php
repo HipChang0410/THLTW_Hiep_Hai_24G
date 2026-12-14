@@ -36,10 +36,11 @@ class OrderController extends Controller
         }
 
         if ($subtotal < (float) $coupon->min_order_amount) {
+            $minFormatted = number_format((float) $coupon->min_order_amount, 0, ',', '.') . '₫';
             return [
                 'coupon' => null,
                 'discount' => 0,
-                'error' => "Đơn hàng tối thiểu {$coupon->min_order_amount} để áp dụng mã này",
+                'error' => "Đơn hàng tối thiểu {$minFormatted} để áp dụng mã này",
             ];
         }
 
@@ -189,7 +190,7 @@ class OrderController extends Controller
     // Danh sách đơn hàng của Member: GET /api/orders
     public function index(Request $request)
     {
-        $orders = Order::with('items')
+        $orders = Order::with(['items', 'coupon:id,code'])
             ->where('member_id', $request->user()->id)
             ->latest()
             ->get();
@@ -200,10 +201,46 @@ class OrderController extends Controller
     // Chi tiết đơn hàng: GET /api/orders/{id}
     public function show(Request $request, int $id)
     {
-        $order = Order::with('items', 'coupon')
+        $order = Order::with(['items', 'coupon'])
             ->where('member_id', $request->user()->id)
             ->findOrFail($id);
 
         return response()->json(['status' => true, 'data' => $order]);
+    }
+
+    // Thành viên tự hủy đơn hàng ở trạng thái pending: PATCH /api/orders/{id}/cancel
+    public function cancel(Request $request, int $id)
+    {
+        $order = Order::with('items')
+            ->where('member_id', $request->user()->id)
+            ->findOrFail($id);
+
+        if ($order->status !== 'pending') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Chỉ có thể hủy đơn hàng khi đang ở trạng thái Chờ xác nhận.',
+            ], 422);
+        }
+
+        DB::transaction(function () use ($order) {
+            foreach ($order->items as $item) {
+                Product::where('id', $item->product_id)->increment('qty', $item->quantity);
+            }
+
+            if ($order->coupon_id) {
+                Coupon::where('id', $order->coupon_id)
+                    ->where('used_count', '>', 0)
+                    ->decrement('used_count');
+            }
+
+            $order->status = 'cancelled';
+            $order->save();
+        });
+
+        return response()->json([
+            'status' => true,
+            'message' => "Đã hủy đơn hàng {$order->order_code} và hoàn trả tồn kho.",
+            'data' => $order->fresh()->load(['items', 'coupon:id,code']),
+        ]);
     }
 }

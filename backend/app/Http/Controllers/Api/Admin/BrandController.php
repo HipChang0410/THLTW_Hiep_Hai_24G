@@ -59,6 +59,20 @@ class BrandController extends Controller
             ->additional(['message' => 'Cập nhật thương hiệu thành công.']);
     }
 
+    // PATCH /api/admin/brands/{brand}/toggle
+    public function toggle(Brand $brand): BrandResource
+    {
+        $brand->status = $brand->status ? 0 : 1;
+        $brand->save();
+
+        return (new BrandResource($brand))
+            ->additional([
+                'message' => $brand->status
+                    ? "Đã bật hiển thị thương hiệu '{$brand->name}'."
+                    : "Đã ẩn thương hiệu '{$brand->name}'.",
+            ]);
+    }
+
     // DELETE /api/admin/brands/{brand} - xóa mềm
     public function destroy(Brand $brand): JsonResponse
     {

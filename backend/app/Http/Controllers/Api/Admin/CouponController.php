@@ -97,6 +97,21 @@ class CouponController extends Controller
         ]);
     }
 
+    // PATCH /api/admin/coupons/{coupon}/toggle
+    public function toggle(Coupon $coupon): JsonResponse
+    {
+        $coupon->status = $coupon->status ? 0 : 1;
+        $coupon->save();
+
+        return response()->json([
+            'status' => true,
+            'message' => $coupon->status
+                ? "Đã kích hoạt mã giảm giá {$coupon->code}."
+                : "Đã tạm tắt mã giảm giá {$coupon->code}.",
+            'data' => $coupon->fresh(),
+        ]);
+    }
+
     // DELETE /api/admin/coupons/{coupon}
     public function destroy(Coupon $coupon): JsonResponse
     {

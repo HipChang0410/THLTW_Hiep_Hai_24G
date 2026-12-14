@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
-import StorefrontShell from "@/components/StorefrontShell";
 
 const beVietnam = Be_Vietnam_Pro({
   variable: "--font-be-vietnam",
@@ -10,9 +9,12 @@ const beVietnam = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "THLTW Store — Cửa hàng công nghệ (Laravel + Next.js)",
+  title: {
+    default: "THLTW Store — Cửa hàng công nghệ chính hãng",
+    template: "%s | THLTW Store",
+  },
   description:
-    "Ứng dụng web thương mại điện tử Thực hành Lập trình Web — kết nối Laravel 12 Sanctum API.",
+    "Hệ thống bán lẻ điện thoại, laptop, tai nghe và phụ kiện công nghệ chính hãng THLTW Store.",
 };
 
 export default function RootLayout({
@@ -23,7 +25,7 @@ export default function RootLayout({
   return (
     <html lang="vi" className={`${beVietnam.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
-        <StorefrontShell>{children}</StorefrontShell>
+        {children}
       </body>
     </html>
   );
