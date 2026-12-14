@@ -135,9 +135,18 @@ export default function Navbar() {
             </span>
           </div>
           <div className="flex items-center gap-3 shrink-0">
-            <span className="text-slate-400">
+            <span className="hidden sm:inline text-slate-400">
               Hotline: <strong className="text-white">{settings.hotline}</strong>
             </span>
+            <a
+              href="/admin"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-brand text-indigo-200 hover:text-white font-semibold transition inline-flex items-center gap-1"
+            >
+              <span>Quản trị</span>
+              <span className="text-[10px]">↗</span>
+            </a>
           </div>
         </div>
       </div>

@@ -94,6 +94,16 @@ export default function Footer() {
                 Tra cứu đơn hàng
               </Link>
             </li>
+            <li>
+              <a
+                href="/admin"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-indigo-400 hover:text-indigo-300 transition"
+              >
+                Trang Quản trị Admin ↗
+              </a>
+            </li>
           </ul>
         </div>
 
